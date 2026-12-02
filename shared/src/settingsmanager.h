@@ -69,10 +69,6 @@ private:
     const QString DEFAULT_CONTENT_SEARCH_EXTS = "adr,ahk,ass,au3,bat,c,cfg,conf,cpp,cs,css,cue,cxx,desktop,dic,dsf,dsk,duf,h,hpp,htm,html,inf,ini,ion,js,json,log,lst,lua,md,nfo,py,rc,reg,scp,sfv,sh,slang,slangp,sql,srt,ssa,ts,txt,url,vbs,vcxproj,xhtml,xml,xul,yml";
     const QString DEFAULT_HIDE_EXTS = "3gp,7z,aac,asf,ass,avi,avif,bmp,c,cbz,chm,cpp,css,cue,cxx,doc,epub,flac,gif,h,heic,heif,htm,html,ini,iso,jpeg,jpg,jxl,log,lua,m4a,md,mid,mkv,mp3,mp4,mpg,nfo,odp,ods,odt,ogg,ogm,pdf,png,ppt,py,qoi,rar,reg,srt,ssa,sxw,tga,tif,tiff,txt,url,wav,webm,webp,wmv,xcf,xml,xul,yml,zip";
 
-    // Former per-type extension lists (until 2026-11), only read once to migrate them to HideExts/ContentSearchExts
-    const QStringList LEGACY_EXT_KEYS = { "Extensions/FileExtAudio", "Extensions/FileExtImage", "Extensions/FileExtMisc",
-                                          "Extensions/FileExtText", "Extensions/FileExtVideo" };
-
     QString DEFAULT_MERGE_TOOL;
     QString DEFAULT_FILE_MANAGER;
     QString DEFAULT_SEARCH_TOOL;

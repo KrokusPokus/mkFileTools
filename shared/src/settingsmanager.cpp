@@ -83,20 +83,8 @@ void SettingsManager::load() {
     QSettings s(getSettingsPath(), QSettings::IniFormat);
 
     // Extensions
-    // Migration: the former per-type lists together were the hidden extensions, the text list was the content search list
-    QString hideExtsDefault = DEFAULT_HIDE_EXTS;
-    if (!s.contains("Extensions/HideExts")
-        && std::any_of(LEGACY_EXT_KEYS.begin(), LEGACY_EXT_KEYS.end(), [&s](const QString &key) { return s.contains(key); })) {
-        QStringList legacyLists;
-        for (const QString &key : LEGACY_EXT_KEYS) {
-            legacyLists << s.value(key).toString();
-        }
-        hideExtsDefault = legacyLists.join(u',');
-    }
-    const QString contentSearchExtsDefault = s.value("Extensions/FileExtText", DEFAULT_CONTENT_SEARCH_EXTS).toString();
-
-    hideExts          = parseExtensions(s.value("Extensions/HideExts", hideExtsDefault).toString());
-    contentSearchExts = parseExtensions(s.value("Extensions/ContentSearchExts", contentSearchExtsDefault).toString());
+    hideExts          = parseExtensions(s.value("Extensions/HideExts", DEFAULT_HIDE_EXTS).toString());
+    contentSearchExts = parseExtensions(s.value("Extensions/ContentSearchExts", DEFAULT_CONTENT_SEARCH_EXTS).toString());
 
     // Handlers
 	mergeTool        = s.value("Handlers/MergeTool", DEFAULT_MERGE_TOOL).toString();
@@ -160,27 +148,16 @@ void SettingsManager::saveSettings() {
     QSettings s(getSettingsPath(), QSettings::IniFormat);
 
     // Extensions
-    for (const QString &legacyKey : LEGACY_EXT_KEYS) {
-        if (s.contains(legacyKey)) s.remove(legacyKey);
-    }
     safeSetValue(s, "Extensions/HideExts", formatStringSet(hideExts));
     safeSetValue(s, "Extensions/ContentSearchExts", formatStringSet(contentSearchExts));
 
     // Handlers
-    // Obsolete: the edit action now uses the 2nd application of the "Open with" menu
-    for (const char *obsoleteKey : {"Handlers/EditorAudio", "Handlers/EditorImage", "Handlers/EditorText", "Handlers/EditorVideo"}) {
-        if (s.contains(obsoleteKey)) s.remove(obsoleteKey);
-    }
 	safeSetValue(s, "Handlers/MergeTool", mergeTool);
     safeSetValue(s, "Handlers/FileManager", fileManager);
     safeSetValue(s, "Handlers/RenameTool", renameTool);
     safeSetValue(s, "Handlers/SearchTool", searchTool);
 
     // Interface
-    // Obsolete: the programs use the font of the desktop
-    for (const char *obsoleteKey : {"Interface/FontNameOverride", "Interface/FontSizeOverride"}) {
-        if (s.contains(obsoleteKey)) s.remove(obsoleteKey);
-    }
     safeSetValue(s, "Interface/AlternatingRowColors", alternatingRowColors);
     safeSetValue(s, "Interface/ExecutableFilesRed", executableFilesRed);
     safeSetValue(s, "Interface/MenuOnMouseUp", menuOnMouseUp);
