@@ -52,6 +52,15 @@ SpecialFileKind specialFileKind(const QString &path, unsigned int *permissions =
 bool isSameOrInsideDir(const QString &dir, const QString &path) {
     QString current = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
 
+    // Resolve symlinks in the existing part of the path, they can lead back into 'dir'
+    while (!QFileInfo::exists(current)) {
+        const QString parent = QFileInfo(current).path();
+        if (parent == current) break;
+        current = parent;
+    }
+    const QString canonical = QFileInfo(current).canonicalFilePath();
+    if (!canonical.isEmpty()) current = canonical;
+
     while (!current.isEmpty()) {
         if (QFileInfo::exists(current) && Helpers::isSameFile(current, dir)) {
             return true;
@@ -360,25 +369,13 @@ FileOpResult FileOperation::copyOrMoveFile(const QString &src, const QString &ds
     if (dstInfo.exists() || isSymlinkTarget) {
         ConflictResolution resolution = m_applyToAll ? m_applyToAllResolution : ConflictResolution::Skip;
 
-        // Edge case: Source is file, target exists as folder
+        // A file or link never replaces a folder (like with KIO): too much would be deleted for a single confirmation
         if (dstInfo.isDir() && !isSymlinkTarget) {
-            if (!m_applyToAll) {
-                resolution = askUserForResolution({ src, dst });
-            }
-
-            switch (resolution) {
-            case ConflictResolution::Skip:
-                m_stats.filesSkipped++;
-                m_stats.bytesWritten += fileSizeSource;
-                updateProgress();
-                return FileOpResult::Skipped;
-            case ConflictResolution::Cancel:
-                return FileOpResult::Cancelled;
-            case ConflictResolution::Overwrite:
-                // Do NOT delete the folder beforehand: it is only replaced after copying succeeded (see swapIntoPlace)
-                replaceExisting = true;
-                break;
-            }
+            m_stats.filesError++;
+            m_stats.bytesWritten += fileSizeSource;
+            updateProgress();
+            m_failedItems.append({src, dst, forceCopyOnly ? OperationType::Copy : m_operationType, tr("A folder with this name already exists at the target")});
+            return FileOpResult::Error;
         }
         else {
             // Shortcut "both 0 bytes" and content comparison ONLY if both sides are regular files:
@@ -612,7 +609,7 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
 
     // When moving a folder on the same drive, we can skip the whole recursion!
     // But ONLY if the target does not exist yet and we are NOT in forceCopyOnly mode!
-    if (m_operationType == OperationType::Move && !forceCopyOnly && !isCrossDevice && !dstInfo.exists()) {
+    if (m_operationType == OperationType::Move && !forceCopyOnly && !isCrossDevice && !dstInfo.exists() && !dstInfo.isSymbolicLink()) {
         // We have to get the stats BEFORE the rename, since the source path is gone afterwards.
         auto dirStats = calculateStats({src});
 
@@ -624,12 +621,13 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         }
     }
 
-    if (dstInfo.exists()) {
+    if (dstInfo.exists() || dstInfo.isSymbolicLink()) {
         ConflictResolution resolution = m_applyToAll ? m_applyToAllResolution : ConflictResolution::Skip;
 
         // Note: src can at this point only be a directory - anything else is already handled by copyOrMoveFile()
-        // If target is file OR a symlink/junction: delete and replace with actual directory
-        if (!dstInfo.isDir() || dstInfo.isSymbolicLink() || dstInfo.isJunction()) {
+        // If target is a file (or a link to a file, or a broken link): delete and replace with actual directory.
+        // A link to a folder is treated like the folder itself, its contents are merged.
+        if (!dstInfo.isDir()) {
             if (!m_applyToAll) {
                 resolution = askUserForResolution({ src, dst });
             }
@@ -701,6 +699,11 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         }
         m_stats.filesWritten++; // Folder created successfully
         updateProgress();
+    }
+
+    // The linked folder can be on another drive than the link
+    if (!isCrossDevice && dstInfo.isDir() && dstInfo.isSymbolicLink()) {
+        isCrossDevice = !(QStorageInfo(src) == QStorageInfo(dst));
     }
 
     QDir srcDir(src);

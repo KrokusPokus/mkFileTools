@@ -432,6 +432,11 @@
         <source>Source folder is not empty after move (new files were added)</source>
         <translation>Quellordner ist nach dem Verschieben nicht leer (neue Dateien sind hinzugekommen)</translation>
     </message>
+    <message>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <source>A folder with this name already exists at the target</source>
+        <translation>Am Ziel gibt es bereits einen Ordner mit diesem Namen</translation>
+    </message>
 </context>
 <context>
     <name>FilePropertiesDialog</name>

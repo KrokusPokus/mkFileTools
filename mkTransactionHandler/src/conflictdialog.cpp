@@ -20,7 +20,7 @@ ConflictDialog::ConflictDialog(const Conflict &conflict, QWidget *parent)
     QString srcType = getTypeString(srcInfo);
     QString dstType = getTypeString(dstInfo);
 
-    bool isDirConflict = srcInfo.isDir() && dstInfo.isDir();
+    bool isDirConflict = srcInfo.isDir() && !srcInfo.isSymbolicLink() && dstInfo.isDir();
     QString actionWord = isDirConflict ? tr("Merge") : tr("Replace");
     bool isDestinationNewer = dstInfo.lastModified() > srcInfo.lastModified();
 
