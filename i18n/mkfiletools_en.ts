@@ -422,6 +422,16 @@
         <source>Scanning files for retry...</source>
         <translation></translation>
     </message>
+    <message>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <source>Could not remove source folder after move</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <source>Source folder is not empty after move (new files were added)</source>
+        <translation></translation>
+    </message>
 </context>
 <context>
     <name>FilePropertiesDialog</name>

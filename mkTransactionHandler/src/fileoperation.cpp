@@ -761,7 +761,13 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
 
     // For a move: only delete the source folder at the end if no error/skip occurred AND forceCopyOnly is not active
     if (!anyErrors && !anySkipped && m_operationType == OperationType::Move && !forceCopyOnly) {
-        if (!srcDir.removeRecursively()) {
+        // Only remove the empty folder, never recursively: files that were created in the meantime have not been moved!
+        if (!QDir().rmdir(src)) {
+            const bool isEmpty = QDir(src).isEmpty(QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden | QDir::System);
+            m_stats.filesError++;
+            updateProgress();
+            m_failedItems.append({src, dst, m_operationType, isEmpty ? tr("Could not remove source folder after move")
+                                                                     : tr("Source folder is not empty after move (new files were added)")});
             anyErrors = true;
         }
     }
