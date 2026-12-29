@@ -219,6 +219,7 @@ private:
 
 protected:
     void changeEvent(QEvent *event) override;
+    void closeEvent(QCloseEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 };
 #endif // MAINWINDOW_H

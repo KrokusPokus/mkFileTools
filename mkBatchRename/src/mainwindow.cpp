@@ -887,6 +887,15 @@ void MainWindow::showFolder(const QString &directoryPath, const QStringList &ext
     m_timerUpdateIcons->start(20);
 }
 
+// Loading runs synchronously in the GUI thread (with processEvents()). Without aborting, it would keep running
+// invisibly after the window is closed until it is done, keeping the process alive until then.
+void MainWindow::closeEvent(QCloseEvent *event) {
+    if (m_abstractModel) {
+        m_abstractModel->abort();
+    }
+    QMainWindow::closeEvent(event);
+}
+
 void MainWindow::updateRenameRowsFromSelection() {
     qDebug() << "updateRenameRowsFromSelection()";
     if (!m_selectionModel || !m_proxyModel || !m_abstractModel)

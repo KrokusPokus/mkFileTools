@@ -1399,6 +1399,8 @@ QPixmap CustomTableModel::generateDummyThumb(const QString &dummyName) const {
 }
 
 void CustomTableModel::populateModel_mkBatchRename(const QString &dirPath, const QStringList &externalPathList) {
+    // processEvents() below may start another run (e.g. filter text typed while loading). The latest run wins.
+    const quint64 generation = ++m_populateGeneration;
     m_renameExtPathList = externalPathList;
     m_abortSearch.store(false);
     std::vector<CustomFileInfo> newFiles;
@@ -1442,6 +1444,10 @@ void CustomTableModel::populateModel_mkBatchRename(const QString &dirPath, const
 
             QCoreApplication::processEvents();
 
+            if (generation != m_populateGeneration) {
+                return;
+            }
+
             if (m_abortSearch.load()) {
                 break;
             }
@@ -1461,6 +1467,10 @@ void CustomTableModel::populateModel_mkBatchRename(const QString &dirPath, const
         for (const QString &filePath : externalPathList) {
 
             QCoreApplication::processEvents();
+
+            if (generation != m_populateGeneration) {
+                return;
+            }
 
             if (m_abortSearch.load()) {
                 break;
@@ -1494,6 +1504,9 @@ void CustomTableModel::populateModel_mkBatchRename(const QString &dirPath, const
         }
     }
 
+    // Rows that were selected in the old list while loading must not be applied to the new one
+    m_renameRowsList.clear();
+    m_renameRowsSet.clear();
     recalculateNewNames();
 
     beginResetModel();

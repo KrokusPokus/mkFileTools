@@ -267,6 +267,7 @@ private:
     int m_columnCount;
     int m_renameConflictCount = 0;
     std::atomic<bool> m_abortSearch{false};
+    quint64 m_populateGeneration = 0;   // mkBatchRename: number of the latest populate run
 
     QFileIconProvider m_iconProvider;
     mutable QHash<QString, QIcon> m_iconCache;                            // Icon cache for suffixes (e.g. "txt", "pdf")
