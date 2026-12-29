@@ -339,11 +339,12 @@ namespace Helpers {
         return locale.toString(size, 'f', precision) + " " + units[unitIndex];
     }
 
-    quint32  calculateCRC32(const QString &filePath) {
+    // Returns std::nullopt if the file can not be read (0 is the valid checksum of an empty file)
+    std::optional<quint32> calculateCRC32(const QString &filePath) {
         QFile file(filePath);
         if (!file.open(QIODevice::ReadOnly)) {
             qWarning() << "CRC32 fehlgeschlagen: Datei konnte nicht geöffnet werden:" << filePath;
-            return 0;
+            return std::nullopt;
         }
 
         // Initialize the CRC value
@@ -357,7 +358,7 @@ namespace Helpers {
             qint64 bytesRead = file.read(buffer.data(), bufferSize);
             if (bytesRead <= 0) {
                 if (bytesRead < 0) {
-                    return 0;
+                    return std::nullopt;
                 }
                 break;
             }

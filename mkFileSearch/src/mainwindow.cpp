@@ -671,7 +671,9 @@ void MainWindow::onTimedCalcCRC() {
     lastVisible  = qMin(m_proxyModel->rowCount() - 1, lastVisible);
 
     const int MAX_CONCURRENT_CRCS = 3;
+    const int CRC_SETTLE_TIME_MS = 2000;
     bool hitConcurrencyLimit = false;
+    bool hasUnsettledFiles = false;
 
     if (m_CheckboxCRC->isChecked()) {
         // 3. Iterate only over the currently visible rows
@@ -694,7 +696,16 @@ void MainWindow::onTimedCalcCRC() {
             if (!fileInfo.isFile()) continue;
 
             // Check whether the CRC exists in the cache AND is still up to date
-            if (m_abstractModel->isCrcUpToDate(fullPath, fileInfo.lastModified())) {
+            const QDateTime lastModified = fileInfo.lastModified();
+            if (m_abstractModel->isCrcUpToDate(fullPath, lastModified)) {
+                m_abstractModel->showCachedCRC(fullPath, sourceIndex.row());
+                continue;
+            }
+
+            // The file is probably still being written (e.g. a download): wait instead of calculating it over and over
+            const qint64 msSinceModified = lastModified.msecsTo(QDateTime::currentDateTime());
+            if (msSinceModified >= 0 && msSinceModified < CRC_SETTLE_TIME_MS) {
+                hasUnsettledFiles = true;
                 continue;
             }
 
@@ -705,19 +716,24 @@ void MainWindow::onTimedCalcCRC() {
 
             int sourceRow = sourceIndex.row();
             m_loadingCRCs.insert(fullPath);
-            m_abstractModel->addCRC(fullPath, "TBD", fileInfo.lastModified(), sourceRow);
+            m_abstractModel->addCRC(fullPath, "TBD", lastModified, sourceRow);
 
             auto *watcher = new QFutureWatcher<QString>(this);
             watcher->setProperty("filePath", fullPath);
 
-            connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher]() {
+            connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, lastModified]() {
                 QString path = watcher->property("filePath").toString();
                 QString crcResult = watcher->result();
 
                 m_loadingCRCs.remove(path);
 
-                QFileInfo fi(path);
-                m_abstractModel->addCRC(path, crcResult, fi.lastModified(), -1);
+                if (crcResult.isEmpty()) {
+                    crcResult = tr("Error");
+                    m_failedCRCs.insert(path);
+                } else if (QFileInfo(path).lastModified() != lastModified) {
+                    crcResult = "TBD"; // Changed in the meantime: outdated because of the old date, will be calculated again
+                }
+                m_abstractModel->addCRC(path, crcResult, lastModified, -1);
 
                 // A slot has become free!
                 // We restart the timer immediately (0ms) to fill the gap.
@@ -729,8 +745,8 @@ void MainWindow::onTimedCalcCRC() {
             });
 
             QFuture<QString> future = QtConcurrent::run([fullPath]() {
-                quint32 crc = Helpers::calculateCRC32(fullPath);
-                return QString("%1").arg(crc, 8, 16, QChar('0')).toUpper();
+                const std::optional<quint32> crc = Helpers::calculateCRC32(fullPath);
+                return crc ? QString("%1").arg(*crc, 8, 16, QChar('0')).toUpper() : QString();
             });
             watcher->setFuture(future);
         }
@@ -740,6 +756,8 @@ void MainWindow::onTimedCalcCRC() {
     // check again defensively after 100ms in case no 'finished' signal came through.
     if (hitConcurrencyLimit) {
         m_timerCalcCrc->start(100);
+    } else if (hasUnsettledFiles) {
+        m_timerCalcCrc->start(CRC_SETTLE_TIME_MS);
     }
 }
 
@@ -775,6 +793,12 @@ void MainWindow::startSearch() {
 
     m_bSearchActive.store(true);
     m_BenchmarkTimer.start();
+
+    // Give files that could not be read another chance (e.g. after a change of permissions)
+    for (const QString &path : std::as_const(m_failedCRCs)) {
+        m_abstractModel->removeCachedCRC(path);
+    }
+    m_failedCRCs.clear();
 
     m_lastWidget = QApplication::focusWidget();
     // Reset focus to lineEdit widget of the same row after search

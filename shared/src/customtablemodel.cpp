@@ -464,6 +464,18 @@ bool CustomTableModel::isCrcUpToDate(const QString &path, const QDateTime &curre
     return !it.value().lastModified.isValid() || it.value().lastModified == currentDate;
 }
 
+// The rows are new after each search, the cache is not
+void CustomTableModel::showCachedCRC(const QString &path, int row) {
+    auto it = m_CrcCache.constFind(path);
+    if (it == m_CrcCache.constEnd() || row < 0 || row >= static_cast<int>(m_files.size()) || m_files[row].crc == it->crc) {
+        return;
+    }
+    m_files[row].crc = it->crc;
+
+    QModelIndex idx = createIndex(row, CustomTableModel::eColCRC);
+    emit dataChanged(idx, idx, {Qt::DisplayRole});
+}
+
 void CustomTableModel::addCRC(const QString &path, const QString &crc, const QDateTime &lastModified, int row) {
     m_CrcCache.insert(path, {crc, lastModified});
 

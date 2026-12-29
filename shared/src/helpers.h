@@ -7,6 +7,8 @@
 #include <QPixmap>
 #include <QString>
 
+#include <optional>
+
 
 enum class OperationType { Copy, Move, Link, Delete, Recycle }; // needed for interop with mkTransactionHandler
 enum ViewMode {List = 0, Detail = 1, Thumbnail = 2};
@@ -30,7 +32,7 @@ namespace Helpers {
     QString fileIdentity(const QString &path);
     bool isSameFile(const QString &pathA, const QString &pathB);
     QString formatAdaptiveSize(quint64 bytes);
-    quint32 calculateCRC32(const QString &filePath);
+    std::optional<quint32> calculateCRC32(const QString &filePath);
 
     DesktopEntry getDesktopEntryById(const QString &id);
     DesktopEntry getDesktopEntry(const QFileInfo &fileInfo);

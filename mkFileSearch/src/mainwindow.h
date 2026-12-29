@@ -145,6 +145,7 @@ private:
     QPersistentModelIndex m_middlePressedIndex; // Item under the cursor at middle button press, acted upon at release
     QSet<QString> m_loadingThumbnails;
     QSet<QString> m_loadingCRCs;
+    QSet<QString> m_failedCRCs;
     QString m_styleLineEditNormal = "";
     QString m_styleLineEditError = "background-color: red; color: white;";
 

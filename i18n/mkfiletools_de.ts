@@ -1560,6 +1560,11 @@ Do you have sufficient rights?</source>
         <source>Cancelling...</source>
         <translation>Wird abgebrochen...</translation>
     </message>
+    <message>
+        <location filename="../mkFileSearch/src/mainwindow.cpp"/>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog</name>

@@ -230,6 +230,8 @@ public:
     void addPathThumbnail(const QString &path, const QPixmap &thumb, const QDateTime &lastChanged, int row);
 
     bool isCrcUpToDate(const QString &path, const QDateTime &currentDate) const;
+    void showCachedCRC(const QString &path, int row);
+    void removeCachedCRC(const QString &path) { m_CrcCache.remove(path); }
     void addCRC(const QString &path, const QString &crc, const QDateTime &lastChanged, int row);
 
     void setCutMarkers(const QStringList &absolutePaths);
