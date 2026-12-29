@@ -54,7 +54,7 @@ private slots:
     void onHorizontalBarScrollChange();
     void onListItemDoubleClicked(const QModelIndex &index);
     void onListViewHeaderClicked();
-    void showFolder(const QString &directoryPath, const QStringList &externalPathList);
+    void showFolder(const QString &directoryPath, const QStringList &externalPathList, bool isReload = false);
     void updateRenameRowsFromSelection();
     void updateRenameButtonState();
     void onTableCurrentChanged(const QModelIndex &current, const QModelIndex &previous);

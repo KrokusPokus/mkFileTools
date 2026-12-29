@@ -237,6 +237,7 @@ public:
     void setCutMarkers(const QStringList &absolutePaths);
     void clearCutMarkers();
     bool isDirectory(int row) const;
+    QStringList externalPathList() const { return m_renameExtPathList; }
     void removeFilePaths(const QSet<QString> &paths);
     void updateRenamedPath(const QString &oldPath, const QString &newPath);
 
@@ -256,6 +257,7 @@ public:
 
 private:
     bool renameFileInternal(int row, const QString &rawNewName);
+    void updateExternalPathList(const QHash<QString, QString> &renamedPaths);
     void applyRenamedFileInfo(int row, const QString &newName, const QString &newPath);
     QPixmap generateDummyThumb(const QString &dummyName) const;
     static QIcon symlinkIcon();

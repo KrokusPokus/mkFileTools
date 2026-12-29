@@ -701,7 +701,7 @@ void MainWindow::scrollToCurrentItem() {
     }
 }
 
-void MainWindow::showFolder(const QString &directoryPath, const QStringList &externalPathList) {
+void MainWindow::showFolder(const QString &directoryPath, const QStringList &externalPathList, bool isReload) {
     if (!directoryPath.isEmpty()) {
         // Handle non-existing paths
         QDir dir(directoryPath);
@@ -736,7 +736,7 @@ void MainWindow::showFolder(const QString &directoryPath, const QStringList &ext
     int lastSelectedProxyRow = -1;
 
     if (m_selectionModel) {
-        if (externalPathList.isEmpty()) {
+        if (externalPathList.isEmpty() || isReload) {
             // A) Remember selected rows & determine the highest row number
             QModelIndexList selectedProxyIndexes = m_selectionModel->selectedIndexes();
             for (const QModelIndex &proxyIdx : std::as_const(selectedProxyIndexes)) {
@@ -2093,7 +2093,8 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
             }
         }
         else if (keyEvent->key() == Qt::Key_F5) {
-            showFolder(m_currentDirectory, QStringList());
+            // Without a folder, the file list passed by another program is shown
+            showFolder(m_currentDirectory, m_currentDirectory.isEmpty() ? m_abstractModel->externalPathList() : QStringList(), true);
             return true;
         }
 

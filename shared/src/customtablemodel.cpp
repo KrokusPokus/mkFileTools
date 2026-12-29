@@ -342,7 +342,25 @@ bool CustomTableModel::renameFileInternal(int row, const QString &rawNewName) {
 
     // 2. Update the struct in memory
     applyRenamedFileInfo(row, newName, newPath);
+    updateExternalPathList({{oldPath, newPath}});
     return true;
+}
+
+// Keeps the file list passed by another program valid, it is read again on filter changes and F5.
+// All renames of a batch must be passed at once, because files can swap their names (old path -> new path).
+void CustomTableModel::updateExternalPathList(const QHash<QString, QString> &renamedPaths) {
+    for (QString &path : m_renameExtPathList) {
+        const QString oldPath = QDir::cleanPath(path);
+
+        // The file itself or one of its parent folders
+        for (qsizetype length = oldPath.length(); length > 0; length = oldPath.lastIndexOf('/', length - 1)) {
+            const auto it = renamedPaths.constFind(oldPath.left(length));
+            if (it != renamedPaths.constEnd()) {
+                path = it.value() + oldPath.mid(length);
+                break;
+            }
+        }
+    }
 }
 
 // Updates the metadata of a row after the file was renamed on disk
@@ -823,11 +841,14 @@ bool CustomTableModel::applyBatchRename(QString *errorMessage) {
 
     // SUCCESS -> update the metadata of all rows, one single dataChanged signal
     int minRow = -1, maxRow = -1;
+    QHash<QString, QString> renamedPaths;
     for (const Op &op : ops) {
+        renamedPaths.insert(m_files[op.row].filePath, op.to);
         applyRenamedFileInfo(op.row, op.finalName, op.to);
         if (minRow == -1 || op.row < minRow) minRow = op.row;
         if (op.row > maxRow) maxRow = op.row;
     }
+    updateExternalPathList(renamedPaths);
     emit dataChanged(index(minRow, 0), index(maxRow, columnCount() - 1));
     return true;
 }
@@ -1879,6 +1900,7 @@ void CustomTableModel::updateRenamedPath(const QString &oldPath, const QString &
         if (m_files[i].filePath != oldPath) continue;
 
         applyRenamedFileInfo(i, QFileInfo(newPath).fileName(), newPath);
+        updateExternalPathList({{oldPath, newPath}});
         emit dataChanged(createIndex(i, 0), createIndex(i, columnCount() - 1));
 
         if (!m_renameRowsList.isEmpty()) {
