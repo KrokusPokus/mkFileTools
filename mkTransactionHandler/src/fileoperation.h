@@ -3,6 +3,7 @@
 
 #include "helpers.h"
 
+#include <QDateTime>
 #include <QElapsedTimer>
 #include <QList>
 #include <QMutex>
@@ -102,7 +103,8 @@ private:
     bool targetSupportsSymlinks(); // Lazy Evaluator
 
     KIO::CopyJob *m_currentKioJob = nullptr;
-    QStringList m_kioCreatedTargets; // Target files/links verifiably created by the KIO job (for cleanup on abort)
+    QString m_kioCurrentPartFile;    // Fragment of the file KIO is currently copying (removed on abort)
+    QDateTime m_kioStartTime;
     bool m_isKioMode = false;        // Operation runs via KIO (GUI thread) instead of the local worker thread
     QString m_kioCurrentSource;      // Item KIO is currently transferring (for correct error assignment)
     QString m_kioCurrentTarget;

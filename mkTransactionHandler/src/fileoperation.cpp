@@ -1611,11 +1611,14 @@ void FileOperation::startKioAsync() {
     m_isKioMode = true;
     m_kioCurrentSource.clear();
     m_kioCurrentTarget.clear();
+    m_kioCurrentPartFile.clear();
+    m_kioStartTime = QDateTime::currentDateTime();
 
     // Remember which item KIO is currently transferring - KJob::result() does not tell in case of an error
     auto trackCurrent = [this](const QUrl &from, const QUrl &to) {
         m_kioCurrentSource = from.toDisplayString(QUrl::PreferLocalFile);
         m_kioCurrentTarget = to.toDisplayString(QUrl::PreferLocalFile);
+        m_kioCurrentPartFile = to.isLocalFile() ? to.toLocalFile() + QStringLiteral(".part") : QString();
     };
     connect(job, &KIO::CopyJob::copying, this, [trackCurrent](KIO::Job *, const QUrl &from, const QUrl &to) { trackCurrent(from, to); });
     connect(job, &KIO::CopyJob::moving,  this, [trackCurrent](KIO::Job *, const QUrl &from, const QUrl &to) { trackCurrent(from, to); });
@@ -1653,43 +1656,19 @@ void FileOperation::startKioAsync() {
         updateProgress();
     });
 
-    // Remember which targets this job has verifiably created itself.
-    // Only these may be removed again on abort - never files with the same name that existed
-    // before (skipped conflicts) or files that were already moved completely.
-    m_kioCreatedTargets.clear();
-
-    connect(job, &KIO::CopyJob::copyingDone, this, [this](KIO::Job *, const QUrl &, const QUrl &to, const QDateTime &, bool directory, bool) {
-        if (!directory && to.isLocalFile()) {
-            m_kioCreatedTargets.append(to.toLocalFile());
-        }
-    });
-
-    connect(job, &KIO::CopyJob::copyingLinkDone, this, [this](KIO::Job *, const QUrl &, const QString &, const QUrl &to) {
-        if (to.isLocalFile()) {
-            m_kioCreatedTargets.append(to.toLocalFile());
-        }
-    });
-
     connect(job, &KJob::result, this, [this](KJob *kjob) {
         bool cancelled = m_isCancelled.load() || (kjob && kjob->error() == KJob::KilledJobError);
 
         if (cancelled) {
-            // 1. Remove incomplete .part fragments (they are created exclusively by KIO itself)
-            for (const QUrl &srcUrl : std::as_const(m_urls)) {
-                const QString partFilePath = QDir(m_targetDir).filePath(srcUrl.fileName()) + ".part";
-                if (QFile::exists(partFilePath)) {
-                    QFile::remove(partFilePath);
+            // Remove only the fragment of the file that was just being copied. Completed files stay, like with KIO itself
+            // and with local files: one of them may have replaced an older file, which would then be lost completely.
+            // A fragment that is older than this job belongs to someone else, e.g. to a download.
+            if (!m_kioCurrentPartFile.isEmpty()) {
+                const QDateTime created = QFileInfo(m_kioCurrentPartFile).birthTime();
+                if (created.isValid() && created >= m_kioStartTime) {
+                    QFile::remove(m_kioCurrentPartFile);
                 }
             }
-
-            // 2. For copy/link: only roll back the targets completed by THIS job.
-            //    NEVER for a move: there the source is already deleted - the target is the only copy!
-            if (m_operationType != OperationType::Move) {
-                for (const QString &createdPath : std::as_const(m_kioCreatedTargets)) {
-                    QFile::remove(createdPath); // For symlinks only the link is removed
-                }
-            }
-            m_kioCreatedTargets.clear();
         } else if (kjob && kjob->error()) {
             m_stats.filesError++;
             // Assign the error to the item KIO processed last. If the error occurs before the
