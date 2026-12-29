@@ -598,14 +598,15 @@ void MainWindow::reloadDirectory() {
 void MainWindow::browseFolder(QString directoryPath, const QString &focusPath, bool isHistoryNavigation) {
     m_BenchmarkTimer.start();
 
-    // Handle non-existing paths
-    QDir dir(directoryPath);
-    while (!dir.exists()) {
-        if (!dir.cdUp()) {
+    // Handle non-existing paths: go to the nearest existing parent folder.
+    // Not with QDir::cdUp(), it fails if the parent folder does not exist either.
+    while (!QDir(directoryPath).exists()) {
+        const QString parentPath = QFileInfo(QDir::cleanPath(directoryPath)).absolutePath();
+        if (parentPath == directoryPath) {
             directoryPath = QDir::rootPath();
             break;
         }
-        directoryPath = dir.absolutePath();
+        directoryPath = parentPath;
     }
 
     // Permission check (read permission available?)

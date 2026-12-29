@@ -13,11 +13,17 @@
 
 #include <iostream>
 
+// Accepts absolute and relative paths as well as URLs. Without a protocol, it is always a local path
+// (otherwise a name with a dot could be taken for a host name).
+QUrl parseArgument(const QString &inputArg) {
+    return QUrl::fromUserInput(inputArg, QDir::currentPath(), QUrl::AssumeLocalFile);
+}
+
 bool delegateNonLocalToDolphin(const QString &inputArg) {
     if (inputArg.isEmpty()) return false;
 
     // Parse the path/URL
-    QUrl url = QUrl::fromUserInput(inputArg);
+    QUrl url = parseArgument(inputArg);
 
     // Check whether it is NOT a local path (e.g. smb://, nfs://, sftp://, trash://, etc.)
     bool isRemoteOrVirtual = !url.isLocalFile() && !url.scheme().isEmpty() && url.scheme() != QLatin1String("file");
@@ -90,13 +96,18 @@ int main(int argc, char *argv[])
         return 0; // Exit right away, Dolphin takes over
     }
 
-    targetDir = QDir::cleanPath(targetDir);
+    QString focusPath;
 
-    if (targetDir.isEmpty() || !QDir(targetDir).exists()) {
+    const QFileInfo targetInfo(targetDir.isEmpty() ? QString() : QDir::cleanPath(parseArgument(targetDir).toLocalFile()));
+    if (targetInfo.isDir()) {
+        targetDir = targetInfo.absoluteFilePath();
+    } else if (targetInfo.exists()) {
+        // A file: open its folder and select it
+        targetDir = targetInfo.absolutePath();
+        focusPath = targetInfo.absoluteFilePath();
+    } else {
         targetDir = QDir::homePath();
     }
-
-    QString focusPath;
 
     QString rawFocus = parser.value(fOpt);
     if (!rawFocus.isEmpty()) {
