@@ -63,6 +63,17 @@ bool renameOnly(const QString &from, const QString &to) {
     return ::rename(source.constData(), target.constData()) == 0;
 }
 
+// Recreates a symlink unchanged. QFileInfo::symLinkTarget() would turn a relative target into an absolute one,
+// which points to the old location (after a move to another drive: to nowhere).
+bool copySymlink(const QString &link, const QString &newLink) {
+    const QByteArray path = QFile::encodeName(link);
+    QByteArray target(4096, Qt::Uninitialized); // PATH_MAX
+    const ssize_t length = ::readlink(path.constData(), target.data(), target.size());
+    if (length <= 0 || length >= target.size()) return false;
+    target.truncate(length);
+    return ::symlink(target.constData(), QFile::encodeName(newLink).constData()) == 0;
+}
+
 // Returns true if 'path' (does not have to exist) equals 'dir' or lies anywhere below it.
 // To do so, it walks up from 'path' and compares every existing ancestor via Helpers::isSameFile().
 bool isSameOrInsideDir(const QString &dir, const QString &path) {
@@ -533,7 +544,7 @@ FileOpResult FileOperation::copyOrMoveFile(const QString &src, const QString &ds
         const QString writePath = replaceExisting ? uniqueSiblingPath(dst, QStringLiteral(".mkpart")) : dst;
 
         if (isSymlinkSource) {
-            ok = QFile::link(srcInfo.symLinkTarget(), writePath);
+            ok = copySymlink(src, writePath);
         } else {
             ok = copyFileInChunks(src, writePath);
         }
@@ -640,6 +651,19 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         }
     }
 
+    // Otherwise it would be copied as an empty folder and reported as a success
+    if (!srcInfo.isReadable() || !srcInfo.isExecutable()) {
+        m_stats.filesError++;
+        updateProgress();
+        m_failedItems.append({src, dst, forceCopyOnly ? OperationType::Copy : m_operationType, tr("No permission to read the folder")});
+        return FileOpResult::Error;
+    }
+
+    // Before anything is moved out of the folder, because this changes its modification time
+    struct stat srcStat;
+    const bool hasSrcStat = (::stat(QFile::encodeName(src).constData(), &srcStat) == 0);
+    bool isNewDir = false; // Existing folders keep their permissions
+
     if (dstInfo.exists() || dstInfo.isSymbolicLink()) {
         ConflictResolution resolution = m_applyToAll ? m_applyToAllResolution : ConflictResolution::Skip;
 
@@ -681,6 +705,7 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
                     return FileOpResult::Error;
                 }
 
+                isNewDir = true;
                 m_stats.filesWritten++; // Folder created successfully
                 updateProgress();
                 break;
@@ -716,8 +741,17 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
             m_failedItems.append({src, dst, forceCopyOnly ? OperationType::Copy : m_operationType, tr("Failed to create target directory")});
             return FileOpResult::Error;
         }
+        isNewDir = true;
         m_stats.filesWritten++; // Folder created successfully
         updateProgress();
+    }
+
+    // Until everything is copied, only the owner has access: the contents of a private folder must never be readable for others
+    const QByteArray dstPath = QFile::encodeName(dst);
+    struct stat dstStat;
+    const mode_t inheritedSetGid = (::stat(dstPath.constData(), &dstStat) == 0) ? (dstStat.st_mode & S_ISGID) : 0;
+    if (isNewDir && hasSrcStat) {
+        ::chmod(dstPath.constData(), 0700 | inheritedSetGid);
     }
 
     QDir srcDir(src);
@@ -774,6 +808,14 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         if (r == FileOpResult::Cancelled) return FileOpResult::Cancelled;
         if (r == FileOpResult::Error)     anyErrors = true;
         if (r == FileOpResult::Skipped)   anySkipped = true;
+    }
+
+    // Permissions and times last: the folder may be read-only, and adding files changes its modification time.
+    // Errors are ignored, not every file system supports this.
+    if (isNewDir && hasSrcStat) {
+        ::chmod(dstPath.constData(), (srcStat.st_mode & 01777) | inheritedSetGid);
+        const struct timespec times[2] = { srcStat.st_atim, srcStat.st_mtim };
+        ::utimensat(AT_FDCWD, dstPath.constData(), times, 0);
     }
 
     // For a move: only delete the source folder at the end if no error/skip occurred AND forceCopyOnly is not active

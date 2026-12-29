@@ -437,6 +437,11 @@
         <source>A folder with this name already exists at the target</source>
         <translation>Am Ziel gibt es bereits einen Ordner mit diesem Namen</translation>
     </message>
+    <message>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <source>No permission to read the folder</source>
+        <translation>Keine Berechtigung, den Ordner zu lesen</translation>
+    </message>
 </context>
 <context>
     <name>FilePropertiesDialog</name>
