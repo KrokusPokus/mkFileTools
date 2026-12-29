@@ -27,7 +27,7 @@ endif()
 add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 
 # --- 2. QT & STANDARD SETUP ---
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools Network DBus)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools Network DBus)
 qt_standard_project_setup()
 set(CMAKE_AUTORCC ON)
 

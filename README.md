@@ -99,8 +99,8 @@ mkFileSearch "$TARGET_PATH" &
 
 ## mkBatchRename
 
-Renames many files at once: find and replace (optionally case-sensitive or with regular expressions), remove,
-move or copy parts of the name, add prefix/suffix, folder name or numbering, pad or renumber existing numbers,
+Renames many files at once: find and replace (optionally case-sensitive or with regular expressions), remove
+parts of the name, add prefix/suffix, folder name or numbering, pad or renumber existing numbers,
 and change case. The rules apply to the name, the extension or both; the file list shows the resulting names before
 anything is renamed.
 
@@ -127,7 +127,7 @@ They are installed together with the apps. To install only the scripts into your
 
 ## Requirements
 
-- Qt ≥ 6.5 (Core, Widgets, Concurrent, DBus, Network, LinguistTools), CMake ≥ 3.19, a C++20 compiler, zlib
+- Qt ≥ 6.10 (Core, Widgets, Concurrent, DBus, Network, LinguistTools), CMake ≥ 3.19, a C++20 compiler, zlib
 - On Linux additionally KDE Frameworks 6 KIO
 - For the KWin scripts: KDE Plasma 6
 
