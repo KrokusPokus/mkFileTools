@@ -26,6 +26,7 @@ private:
     QString m_targetDirPrevious;
     bool m_isSameFolderCached = false;
     bool m_isSameDriveCached = false;
+    bool m_isLocalSourceCached = false;
 
     QRubberBand *m_rubberBand = nullptr;    // for RubberBand
     QPoint m_origin;                        // for RubberBand

@@ -85,6 +85,7 @@ void CustomTableView::dragEnterEvent(QDragEnterEvent *event) {
     m_targetDirPrevious.clear();
     m_isSameFolderCached = false;
     m_isSameDriveCached = false;
+    m_isLocalSourceCached = false;
 
     QAbstractItemView::dragEnterEvent(event);
     updateTargetCache(event->position().toPoint(), event->mimeData());
@@ -469,11 +470,13 @@ void CustomTableView::updateTargetCache(const QPoint &pos, const QMimeData *mime
         m_targetDirPrevious = currentTargetDir;
         m_isSameFolderCached = false;
         m_isSameDriveCached = false;
+        m_isLocalSourceCached = false;
 
         if (mimeData && mimeData->hasUrls()) {
             QList<QUrl> urls = mimeData->urls();
             if (!urls.isEmpty()) {
                 QFileInfo firstFile(urls.first().toLocalFile());
+                m_isLocalSourceCached = urls.first().isLocalFile();
 
                 if (firstFile.absolutePath() == currentTargetDir) {
                     m_isSameFolderCached = true;
@@ -485,8 +488,13 @@ void CustomTableView::updateTargetCache(const QPoint &pos, const QMimeData *mime
 }
 
 Qt::DropAction CustomTableView::resolveDropAction(Qt::KeyboardModifiers mods) const {
-    if (m_isSameFolderCached || !m_isSameDriveCached) {
+    if (m_isSameFolderCached) {
         return Qt::CopyAction;
+    }
+    if (!m_isSameDriveCached) {
+        // Between drives, Shift alone forces a move (like in Dolphin). Web links are only ever copied.
+        const Qt::KeyboardModifiers relevantMods = mods & (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier);
+        return (m_isLocalSourceCached && relevantMods == Qt::ShiftModifier) ? Qt::MoveAction : Qt::CopyAction;
     }
     if (((mods & Qt::ControlModifier) && (mods & Qt::ShiftModifier)) || (mods & Qt::AltModifier)) {
         return Qt::LinkAction;

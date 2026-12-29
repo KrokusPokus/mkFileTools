@@ -46,7 +46,7 @@ namespace Helpers {
     QPixmap generateThumbnail(const QFileInfo &fileInfo);
     bool hasIconExt(const QFileInfo &fileInfo);
     bool hasOnlyFiles(const QStringList &pathList);
-    bool onSameStorageDevice(const QString &pathA, const QString &pathB);
+    bool onSameStorageDevice(const QString &folderA, const QString &folderB);
     void createInternetShortcut(const QString &urlStr, const QString &targetDir, const QString &webTitle);
     QString getSiblingPath(const QString &path, bool previous);
 

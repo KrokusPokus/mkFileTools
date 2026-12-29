@@ -889,10 +889,8 @@ namespace Helpers {
         return onlyFiles;
     }
 
-    bool onSameStorageDevice(const QString &pathA, const QString &pathB) {
-        QString folderA = QFileInfo(pathA).absolutePath();
-        QString folderB = QFileInfo(pathB).absolutePath();
-
+    // Expects folders. Their parents must not be used: for the root folder of a drive, that would be a different drive.
+    bool onSameStorageDevice(const QString &folderA, const QString &folderB) {
         QStorageInfo storageA(folderA);
         QStorageInfo storageB(folderB);
 

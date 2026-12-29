@@ -35,6 +35,7 @@ private:
     QString m_targetDirPrevious;
     bool m_isSameFolderCached = false;
     bool m_isSameDriveCached = false;
+    bool m_isLocalSourceCached = false;
 
     // Part of mitigation for Shift+Up/Shift+Down range selection bug. Not needed in tableView
     // Persistent, so the anchor follows its item across sorting/filtering and becomes invalid on model reset
