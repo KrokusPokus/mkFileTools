@@ -87,7 +87,7 @@ private:
     FileOpResult copyOrMoveDir(const QString &src, const QString &dst, bool isCrossDevice, bool forceCopyOnly);
     FileOpResult deleteDirRecursively(const QString &dirPath);
     QString calculateRelativeDisplayPath(const QFileInfo &info);
-    bool isOnSameDevice(const QString &src, const QString &dst) const;
+    bool isOnSameDevice(const QString &src, const QString &dstDir) const;
     QString generateUniqueCopyName(const QFileInfo &srcInfo, const QString &targetDir);
     QString uniqueSiblingPath(const QString &path, const QString &tag) const;
     bool swapIntoPlace(const QString &replacement, const QString &target);

@@ -11,8 +11,9 @@
 #include <zlib.h>
 
 #include <cerrno>
+#include <fcntl.h>    // AT_FDCWD
 #include <sys/stat.h> // stat(), mkfifo(), S_ISFIFO ...
-#include <cstdio>     // ::rename()
+#include <cstdio>     // ::rename(), renameat2()
 
 #include <sys/resource.h> // For getpriority/setpriority (CPU)
 #include <sys/syscall.h>
@@ -45,6 +46,21 @@ SpecialFileKind specialFileKind(const QString &path, unsigned int *permissions =
     if (S_ISREG(st.st_mode) || S_ISDIR(st.st_mode)) return SpecialFileKind::None;
     if (permissions) *permissions = st.st_mode & 07777;
     return S_ISFIFO(st.st_mode) ? SpecialFileKind::Fifo : SpecialFileKind::Other;
+}
+
+// Renames without ever overwriting anything and without copying. QFile::rename() silently copies to another drive:
+// without progress, without a way to cancel, without the modification time, and it copies the target of symlinks.
+bool renameOnly(const QString &from, const QString &to) {
+    const QByteArray source = QFile::encodeName(from);
+    const QByteArray target = QFile::encodeName(to);
+
+    if (::renameat2(AT_FDCWD, source.constData(), AT_FDCWD, target.constData(), RENAME_NOREPLACE) == 0) return true;
+    if (errno != EINVAL && errno != ENOSYS) return false;
+
+    // The file system does not support RENAME_NOREPLACE
+    struct stat st;
+    if (::lstat(target.constData(), &st) == 0) return false;
+    return ::rename(source.constData(), target.constData()) == 0;
 }
 
 // Returns true if 'path' (does not have to exist) equals 'dir' or lies anywhere below it.
@@ -136,8 +152,7 @@ void FileOperation::run() {
         return;
     }
 
-    const bool isCrossDevice = !items.isEmpty() && !isOnSameDevice(items.first(), m_targetDir);
-    m_stats.isSameDevice = !isCrossDevice;
+    m_stats.isSameDevice = items.isEmpty() || isOnSameDevice(items.first(), m_targetDir);
 
     m_timer.start();
 
@@ -147,6 +162,10 @@ void FileOperation::run() {
         FileOpResult result = FileOpResult::Success;
         QString srcPath = items.at(i);
         QFileInfo srcInfo(srcPath);
+
+        // The items can come from different drives
+        const bool isCrossDevice = !isOnSameDevice(srcPath, m_targetDir);
+        m_stats.isSameDevice = !isCrossDevice;
         m_stats.currentName = calculateRelativeDisplayPath(srcInfo);
         updateProgress();
 
@@ -502,7 +521,7 @@ FileOpResult FileOperation::copyOrMoveFile(const QString &src, const QString &ds
     } else if (isMove && !isCrossDevice) {
         // Move on the same drive by simply renaming
         // (when overwriting: the old target is only removed after the rename succeeded)
-        ok = replaceExisting ? swapIntoPlace(src, dst) : QFile::rename(src, dst);
+        ok = replaceExisting ? swapIntoPlace(src, dst) : renameOnly(src, dst);
         if (ok) {
             movedViaRename = true;
         }
@@ -613,7 +632,7 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         // We have to get the stats BEFORE the rename, since the source path is gone afterwards.
         auto dirStats = calculateStats({src});
 
-        if (QFile::rename(src, dst)) {
+        if (renameOnly(src, dst)) {
             m_stats.bytesWritten += dirStats.first;
             m_stats.filesWritten += dirStats.second;
             updateProgress();
@@ -699,11 +718,6 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         }
         m_stats.filesWritten++; // Folder created successfully
         updateProgress();
-    }
-
-    // The linked folder can be on another drive than the link
-    if (!isCrossDevice && dstInfo.isDir() && dstInfo.isSymbolicLink()) {
-        isCrossDevice = !(QStorageInfo(src) == QStorageInfo(dst));
     }
 
     QDir srcDir(src);
@@ -859,12 +873,11 @@ void FileOperation::resolveConflict(ConflictResolution resolution, bool applyToA
     }
 }
 
-bool FileOperation::isOnSameDevice(const QString &src, const QString &dst) const {
-    QString srcDir = QFileInfo(src).absolutePath();
-    QString dstDir = QFileInfo(dst).absolutePath();
-
-    QStorageInfo storageSrc(srcDir);
-    QStorageInfo storageDst(dstDir);
+// 'src' is a file or folder, 'dstDir' the folder it is copied or moved into. Only used to choose the method in
+// advance: if renaming fails nevertheless (e.g. a drive mounted inside of the folder), the content is copied.
+bool FileOperation::isOnSameDevice(const QString &src, const QString &dstDir) const {
+    const QStorageInfo storageSrc(QFileInfo(src).absolutePath());
+    const QStorageInfo storageDst(dstDir);
 
     return storageSrc.isValid() && storageSrc.isReady() &&
            storageDst.isValid() && storageDst.isReady() &&
@@ -889,18 +902,18 @@ QString FileOperation::uniqueSiblingPath(const QString &path, const QString &tag
 bool FileOperation::swapIntoPlace(const QString &replacement, const QString &target) {
     const QFileInfo targetInfo(target);
     if (!targetInfo.exists() && !targetInfo.isSymbolicLink()) {
-        return QFile::rename(replacement, target);
+        return renameOnly(replacement, target);
     }
 
     const QString backupPath = uniqueSiblingPath(target, QStringLiteral(".mkbak"));
-    if (!QFile::rename(target, backupPath)) {
+    if (!renameOnly(target, backupPath)) {
         qWarning() << "swapIntoPlace(): Ziel konnte nicht beiseite gelegt werden:" << target;
         return false;
     }
 
-    if (!QFile::rename(replacement, target)) {
+    if (!renameOnly(replacement, target)) {
         qWarning() << "swapIntoPlace(): Ersatz konnte nicht an Zielposition verschoben werden:" << replacement << "->" << target;
-        if (!QFile::rename(backupPath, target)) {
+        if (!renameOnly(backupPath, target)) {
             m_stats.filesError++;
             m_failedItems.append({backupPath, target, m_operationType, tr("Could not restore original target from backup")});
         }
@@ -1369,7 +1382,7 @@ void FileOperation::runRetryList(const QList<FailedItem> &itemsToRetry) {
         switch (item.type) {
         case OperationType::Copy:
         case OperationType::Move: {
-            bool isCrossDevice = !isOnSameDevice(item.sourcePath, item.targetPath);
+            bool isCrossDevice = !isOnSameDevice(item.sourcePath, QFileInfo(item.targetPath).absolutePath());
             bool isSymlink = srcInfo.isSymbolicLink() || srcInfo.isJunction();
 
             // Target does NOT support symlinks -> deep copy fallback on retry
