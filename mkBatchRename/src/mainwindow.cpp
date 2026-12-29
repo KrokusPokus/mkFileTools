@@ -655,6 +655,14 @@ MainWindow::MainWindow(QString targetDirectory, QStringList externalPathList, QW
     });
     connect(m_tableView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateRenameRowsFromSelection);
 
+    // Numbering follows the visible order. Only react to sorting by the user, not to every re-sort by the model.
+    // Not for the new name: the numbers would change the order and the order would change the numbers.
+    connect(m_tableView->horizontalHeader(), &QHeaderView::sortIndicatorChanged, this, [this](int column) {
+        if (column != CustomTableModel::eColNewName) {
+            updateRenameRowsFromSelection();
+        }
+    });
+
     // part of mitigation for Shift+Pos1 / Shift+End not working in tableView
     connect(m_tableView->selectionModel(), &QItemSelectionModel::currentChanged, this, &MainWindow::onTableCurrentChanged);
 
