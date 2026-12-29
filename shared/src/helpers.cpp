@@ -890,6 +890,24 @@ namespace Helpers {
         return onlyFiles;
     }
 
+    // The entry for actions that handle a single one: the focused entry, unless only others are selected.
+    // Both can differ, e.g. after deselecting an entry with Ctrl+click (it keeps the focus).
+    QModelIndex singleTargetIndex(const QItemSelectionModel *selectionModel) {
+        const QModelIndex current = selectionModel->currentIndex();
+        const QModelIndexList selectedIndexes = selectionModel->selectedIndexes();
+
+        QModelIndex topmost;
+        for (const QModelIndex &index : selectedIndexes) {
+            if (current.isValid() && index.row() == current.row()) {
+                return current;
+            }
+            if (!topmost.isValid() || index.row() < topmost.row()) {
+                topmost = index;
+            }
+        }
+        return topmost.isValid() ? topmost : current;
+    }
+
     // Expects folders. Their parents must not be used: for the root folder of a drive, that would be a different drive.
     bool onSameStorageDevice(const QString &folderA, const QString &folderB) {
         QStorageInfo storageA(folderA);

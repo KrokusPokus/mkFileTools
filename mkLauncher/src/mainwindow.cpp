@@ -797,7 +797,7 @@ void MainWindow::onShowContextMenu(QAbstractItemView *senderView, const QPoint &
 // Actions
 
 QString MainWindow::getActiveViewCurrentItemPath() {
-    QModelIndex proxyIndex = m_selectionModel->currentIndex();
+    QModelIndex proxyIndex = Helpers::singleTargetIndex(m_selectionModel);
     if (!proxyIndex.isValid()) {
         return QString();
     }
@@ -1094,7 +1094,7 @@ void MainWindow::action_ListViewRenameFiles() {
         return;
     }
 
-    QModelIndex proxyIndex = activeView->currentIndex();
+    QModelIndex proxyIndex = Helpers::singleTargetIndex(m_selectionModel);
     if (!proxyIndex.isValid()) return;
 
     proxyIndex = proxyIndex.siblingAtColumn(CustomTableModel::eColName);

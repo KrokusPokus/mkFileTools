@@ -4,6 +4,7 @@
 #include <KService>
 
 #include <QFileInfo>
+#include <QItemSelectionModel>
 #include <QPixmap>
 #include <QString>
 
@@ -47,6 +48,7 @@ namespace Helpers {
 
     QPixmap generateThumbnail(const QFileInfo &fileInfo);
     bool hasIconExt(const QFileInfo &fileInfo);
+    QModelIndex singleTargetIndex(const QItemSelectionModel *selectionModel);
     bool hasOnlyFiles(const QStringList &pathList);
     bool onSameStorageDevice(const QString &folderA, const QString &folderB);
     void createInternetShortcut(const QString &urlStr, const QString &targetDir, const QString &webTitle);
