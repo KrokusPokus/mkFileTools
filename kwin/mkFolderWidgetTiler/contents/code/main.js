@@ -114,7 +114,7 @@ workspace.windowAdded.connect(function(w) {
 			// Safety check: don't push off the left edge of the screen
 			if (newX < area.x) newX = area.x;
 			// Safety check: don't push off the bottom edge of the screen
-			if (newY + newH > area.y + area.height) newH = area.height - newY;
+			if (newY + newH > area.y + area.height) newH = area.y + area.height - newY;
 
 			w.frameGeometry = {
 				x: newX,
@@ -140,6 +140,7 @@ workspace.windowAdded.connect(function(w) {
 		var area = workspace.clientArea(KWin.MaximizeArea, w);
 		var targetXR   = area.x + area.width;
 		var managed = isAlreadyManaged(w);
+		var dKey = getDesktopKey(w);	// The window may have been moved to another desktop since it was opened
 
 		// Case A: Window's right border touches screen edge
 		if (Math.abs(w.x + w.width - targetXR) <= 4) {
@@ -312,7 +313,7 @@ function insertWindowByY(w, dKey) {
 	// Calculate vertical center of window
 	var wCenterY = w.y + (w.height / 2);
 
-	insertIndex = 0;
+	var insertIndex = 0;
 	if (w.y == 0) {
 		// Exception: If the window is dragged to the top edge of the screen, assume it's supposed to go into the top slot
 	} else {
