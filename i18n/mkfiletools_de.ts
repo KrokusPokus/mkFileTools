@@ -683,6 +683,19 @@ Do you have sufficient rights?</source>
         <source>No terminal emulator could be found or started.</source>
         <translation>Es konnte kein Terminal-Emulator gefunden oder gestartet werden.</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../shared/src/helpers.cpp"/>
+        <source>%n link(s) could not be created:</source>
+        <translation>
+            <numerusform>%n Link konnte nicht angelegt werden:</numerusform>
+            <numerusform>%n Links konnten nicht angelegt werden:</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../shared/src/helpers.cpp"/>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>

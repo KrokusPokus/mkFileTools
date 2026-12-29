@@ -710,16 +710,28 @@ namespace Helpers {
 
     // Copies, moves, deletes or trashes the given items by handing them over to mkTransactionHandler.
     // Links are created directly. After moving cut items from the clipboard, the clipboard is cleared.
-    void startFileOperation(OperationType operationType, const QList<QUrl> &urlList, const QString &targetDir, bool fromClipboard, const QString &workingDir, QObject *parent) {
-        if (urlList.isEmpty()) return;
+    void startFileOperation(OperationType operationType, const QList<QUrl> &urls, const QString &targetDir, bool fromClipboard, const QString &workingDir, QObject *parent) {
+        QList<QUrl> urlList = urls;
 
-        QFileInfo firstFile(urlList.first().toLocalFile());
-        if (firstFile.absolutePath() == targetDir && operationType == OperationType::Move) {
-            return;
+        // Files that already are in the target folder need no moving
+        if (operationType == OperationType::Move) {
+            const QString cleanTargetDir = QDir::cleanPath(targetDir);
+            urlList.removeIf([&cleanTargetDir](const QUrl &url) {
+                return url.isLocalFile() && QFileInfo(QDir::cleanPath(url.toLocalFile())).absolutePath() == cleanTargetDir;
+            });
         }
 
+        if (urlList.isEmpty()) return;
+
         if (operationType == OperationType::Link) {
-            for (const QUrl &url : urlList) {
+            // A broken link occupies its name too, but QFile::exists() is false for it
+            const auto isNameTaken = [](const QString &path) {
+                const QFileInfo info(path);
+                return info.exists() || info.isSymbolicLink();
+            };
+            QStringList failedLinks;
+
+            for (const QUrl &url : std::as_const(urlList)) {
                 if (!url.isLocalFile()) continue;
 
                 QString targetPath = url.toLocalFile();
@@ -734,9 +746,9 @@ namespace Helpers {
                 QDir dir(targetDir);
                 QString fullLinkPath = dir.filePath(linkFileName);
 
-                if (QFile::exists(fullLinkPath)) {
+                if (isNameTaken(fullLinkPath)) {
                     int counter = 1;
-                    while (QFile::exists(fullLinkPath)) {
+                    while (isNameTaken(fullLinkPath)) {
                         // Creates e.g. "file (1).txt" or "folder (1)" (symlink on Linux)
                         QString numberedName = QString("%1 (%2)%3").arg(baseName).arg(counter).arg(dotExt);
                         fullLinkPath = dir.filePath(numberedName);
@@ -744,11 +756,28 @@ namespace Helpers {
                     }
                 }
 
-                if (QFile::link(targetPath, fullLinkPath)) {
+                QFile targetFile(targetPath);
+                if (targetFile.link(fullLinkPath)) {
                     qDebug() << "Symlink created:" << fullLinkPath << "->Target->" << targetPath;
                 } else {
                     qCritical() << "Symlink creation failed:" << targetPath;
+                    failedLinks << QString("%1: %2").arg(fullLinkPath, targetFile.errorString());
                 }
+            }
+
+            if (!failedLinks.isEmpty()) {
+                constexpr int kMaxListed = 10;
+                const int count = failedLinks.size();
+                QString text = QCoreApplication::translate("Helpers", "%n link(s) could not be created:", nullptr, count)
+                               + "\n\n" + failedLinks.mid(0, kMaxListed).join('\n');
+                if (count > kMaxListed) text += "\n…";
+
+                // Not exec(): we may still be inside of a drop event
+                auto *box = new QMessageBox(QMessageBox::Warning, QCoreApplication::translate("Helpers", "Error"), text,
+                                            QMessageBox::Ok, qobject_cast<QWidget*>(parent));
+                box->setTextFormat(Qt::PlainText);
+                box->setAttribute(Qt::WA_DeleteOnClose);
+                box->open();
             }
 
             return;
