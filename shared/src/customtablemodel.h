@@ -236,6 +236,7 @@ public:
     void clearCutMarkers();
     bool isDirectory(int row) const;
     void removeFilePaths(const QSet<QString> &paths);
+    void updateRenamedPath(const QString &oldPath, const QString &newPath);
 
     void setShowFileExtensions(bool showFileExtensions) { m_settings->showFileExtensions = showFileExtensions; };
 

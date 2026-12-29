@@ -634,6 +634,27 @@
 Do you have sufficient rights?</source>
         <translation>Rechte für Datei &apos;%1&apos; konnten nicht überschrieben werden. Besitzt du ausreichende Zugriffs-Rechte?</translation>
     </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <source>Invalid file name</source>
+        <translation>Ungültiger Dateiname</translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <source>A file with this name already exists</source>
+        <translation>Eine Datei mit diesem Namen existiert bereits</translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <source>Failed to rename:
+%1
+
+%2</source>
+        <translation>Umbenennen fehlgeschlagen:
+%1
+
+%2</translation>
+    </message>
 </context>
 <context>
     <name>Helpers</name>

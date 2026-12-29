@@ -12,6 +12,7 @@
 #include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <sys/stat.h> // Needed for stat(), chmod()
 #include <unistd.h> // Needed for getuid()
 
 FilePropertiesDialog::FilePropertiesDialog(const QStringList &filePaths, QWidget *parent)
@@ -155,6 +156,7 @@ void FilePropertiesDialog::setupUi(const QFileInfo &fileInfo) {
 
     m_iconLabel->setPixmap(pix);
     m_nameEdit = new QLineEdit(fileInfo.fileName());
+    m_initialName = m_nameEdit->text();
     m_nameEdit->setStyleSheet("QLineEdit { padding-left: 7px; padding-right: 7px; padding-top: 5px; padding-bottom: 5px;}");
     int textWidth = m_nameEdit->fontMetrics().horizontalAdvance(m_nameEdit->text());
     m_nameEdit->setMinimumWidth(textWidth + 22);
@@ -417,6 +419,7 @@ void FilePropertiesDialog::setupUi(const QFileInfo &fileInfo) {
     m_permCBs[2][0]->setEnabled(canModify);
     m_permCBs[2][1]->setEnabled(canModify);
     m_permCBs[2][2]->setEnabled(canModify);
+    m_initialPermissions = checkedPermissions();
 
     // ================= SEPARATOR LINE =================
     QFrame *line4 = new QFrame();
@@ -641,33 +644,77 @@ QString FilePropertiesDialog::getFileType(const QFileInfo &info) {
 
 void FilePropertiesDialog::onOkPressed() {
     if (!m_isMultiMode && !m_filePaths.isEmpty()) {
-        QString filePath = m_filePaths.first();
-
-        QFile::Permissions newPerms = QFile::Permissions();
-
-        // 1. Owner permissions (row 0)
-        if (m_permCBs[0][0]->isChecked()) newPerms |= QFile::ReadOwner;
-        if (m_permCBs[0][1]->isChecked()) newPerms |= QFile::WriteOwner;
-        if (m_permCBs[0][2]->isChecked()) newPerms |= QFile::ExeOwner;
-
-        // 2. Group permissions (row 1)
-        if (m_permCBs[1][0]->isChecked()) newPerms |= QFile::ReadGroup;
-        if (m_permCBs[1][1]->isChecked()) newPerms |= QFile::WriteGroup;
-        if (m_permCBs[1][2]->isChecked()) newPerms |= QFile::ExeGroup;
-
-        // 3. Other permissions (row 2)
-        if (m_permCBs[2][0]->isChecked()) newPerms |= QFile::ReadOther;
-        if (m_permCBs[2][1]->isChecked()) newPerms |= QFile::WriteOther;
-        if (m_permCBs[2][2]->isChecked()) newPerms |= QFile::ExeOther;
-
-        // Apply the permissions to the file system
-        if (!QFile::setPermissions(filePath, newPerms)) {
-            QMessageBox::warning(this, tr("Error"),
-                                 tr("Failed to set permissions for:\n%1\n\nDo you have sufficient rights?").arg(filePath));
-            return; // Don't close the dialog, so that the user can correct it
+        // On failure, don't close the dialog, so that the user can correct it
+        if (!applyNewName() || !applyPermissions()) {
+            return;
         }
     }
     accept();
+}
+
+// Renames the file if the user has changed the name
+bool FilePropertiesDialog::applyNewName() {
+    if (m_nameEdit->text() == m_initialName) {
+        return true;
+    }
+
+    const QString oldPath = m_filePaths.first();
+    const QString newName = m_nameEdit->text().trimmed();
+    const QString newPath = QDir(QFileInfo(oldPath).absolutePath()).filePath(newName);
+
+    QString reason;
+    if (newName.isEmpty() || newName == "." || newName == ".." || newName.contains('/')) {
+        reason = tr("Invalid file name");
+    } else {
+        // Never overwrites: rename() fails if the target exists
+        QFile file(oldPath);
+        if (!file.rename(newPath)) {
+            const QFileInfo target(newPath);
+            reason = (target.exists() || target.isSymLink()) ? tr("A file with this name already exists") : file.errorString();
+        }
+    }
+
+    if (!reason.isEmpty()) {
+        QMessageBox::warning(this, tr("Error"), tr("Failed to rename:\n%1\n\n%2").arg(oldPath, reason));
+        m_nameEdit->setFocus();
+        return false;
+    }
+
+    m_filePaths.first() = newPath;
+    m_nameEdit->setText(newName);
+    m_initialName = m_nameEdit->text();
+    emit fileRenamed(oldPath, newPath);
+    return true;
+}
+
+// Writes the permissions only if the user has changed them. Setuid, setgid and sticky bit
+// are not shown in the dialog and are kept (QFile::setPermissions() would clear them).
+bool FilePropertiesDialog::applyPermissions() {
+    const int permissions = checkedPermissions();
+    if (permissions == m_initialPermissions) {
+        return true;
+    }
+
+    const QByteArray path = QFile::encodeName(m_filePaths.first());
+    struct stat st;
+    if (::stat(path.constData(), &st) != 0 || ::chmod(path.constData(), (st.st_mode & 07000) | permissions) != 0) {
+        QMessageBox::warning(this, tr("Error"),
+                             tr("Failed to set permissions for:\n%1\n\nDo you have sufficient rights?").arg(m_filePaths.first()));
+        return false;
+    }
+
+    m_initialPermissions = permissions;
+    return true;
+}
+
+int FilePropertiesDialog::checkedPermissions() const {
+    int permissions = 0;
+    for (int i = 0; i < 3; ++i) {       // owner, group, others
+        for (int j = 0; j < 3; ++j) {   // read, write, execute
+            permissions = (permissions << 1) | (m_permCBs[i][j]->isChecked() ? 1 : 0);
+        }
+    }
+    return permissions;
 }
 
 bool FilePropertiesDialog::canModifyPermissions(const QFileInfo &fileInfo) {

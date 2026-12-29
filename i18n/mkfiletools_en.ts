@@ -634,6 +634,24 @@
 Do you have sufficient rights?</source>
         <translation></translation>
     </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <source>Invalid file name</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <source>A file with this name already exists</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <source>Failed to rename:
+%1
+
+%2</source>
+        <translation></translation>
+    </message>
 </context>
 <context>
     <name>Helpers</name>

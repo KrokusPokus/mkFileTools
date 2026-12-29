@@ -58,6 +58,9 @@ public:
     explicit FilePropertiesDialog(const QStringList &filePaths, QWidget *parent = nullptr);
     ~FilePropertiesDialog() override;
 
+signals:
+    void fileRenamed(const QString &oldPath, const QString &newPath);
+
 private:
     static void calculateStats(const QStringList &filePaths, AtomicProgressResult &res, const std::atomic<bool> &abortFlag);
     void setupUi(const QFileInfo &fileInfo);
@@ -65,6 +68,9 @@ private:
     void initiateStatsCalculation();
     QString getFileType(const QFileInfo &info);
     void onOkPressed();
+    bool applyNewName();
+    bool applyPermissions();
+    int checkedPermissions() const;
     bool canModifyPermissions(const QFileInfo &fileInfo);
 
 
@@ -74,6 +80,8 @@ private:
 
     QLabel *m_iconLabel = nullptr;
     QLineEdit *m_nameEdit = nullptr;
+    QString m_initialName;          // text of m_nameEdit when the dialog was opened
+    int m_initialPermissions = 0;   // checkbox state when the dialog was opened (rwxrwxrwx as mode bits)
     QLabel *m_typeLabel1 = nullptr;
     QLabel *m_typeLabel2 = nullptr;
     QLabel *m_pathEdit = nullptr;

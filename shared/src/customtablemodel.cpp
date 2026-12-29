@@ -1848,6 +1848,22 @@ void CustomTableModel::removeFilePaths(const QSet<QString> &paths) {
     }
 }
 
+// Updates the row of a file that was renamed on disk outside of the model
+void CustomTableModel::updateRenamedPath(const QString &oldPath, const QString &newPath) {
+    for (int i = 0; i < static_cast<int>(m_files.size()); ++i) {
+        if (m_files[i].filePath != oldPath) continue;
+
+        applyRenamedFileInfo(i, QFileInfo(newPath).fileName(), newPath);
+        emit dataChanged(createIndex(i, 0), createIndex(i, columnCount() - 1));
+
+        if (!m_renameRowsList.isEmpty()) {
+            recalculateNewNames();
+            emit dataChanged(createIndex(0, eColNewName), createIndex(rowCount() - 1, eColNewName), {Qt::DisplayRole});
+        }
+        return;
+    }
+}
+
 CustomFileInfo CustomTableModel::createCustomFileInfo(const QFileInfo &fileInfo, int anchorPathLength) const {
     CustomFileInfo info;
     info.name = fileInfo.fileName();
