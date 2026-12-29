@@ -1527,6 +1527,12 @@ void MainWindow::action_ListViewFileProperties() {
 
     auto *dialog = new FilePropertiesDialog(pathList);
     connect(dialog, &FilePropertiesDialog::fileRenamed, m_abstractModel, &CustomTableModel::updateRenamedPath);
+    connect(dialog, &FilePropertiesDialog::fileRenamed, this, [this](const QString &oldPath, const QString &newPath) {
+        if (oldPath == m_currentDirectory) {
+            m_currentDirectory = newPath;
+            setWindowTitle(m_currentDirectory);
+        }
+    });
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
     dialog->raise();

@@ -257,7 +257,7 @@ public:
 
 private:
     bool renameFileInternal(int row, const QString &rawNewName);
-    void updateExternalPathList(const QHash<QString, QString> &renamedPaths);
+    void updatePathsAfterRename(const QHash<QString, QString> &renamedPaths);
     void applyRenamedFileInfo(int row, const QString &newName, const QString &newPath);
     QPixmap generateDummyThumb(const QString &dummyName) const;
     static QIcon symlinkIcon();

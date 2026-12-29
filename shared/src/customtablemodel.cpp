@@ -13,6 +13,9 @@
 
 #include <algorithm>        // needed for std::reverse();
 
+#include <functional>
+#include <map>
+
 CustomTableModel::CustomTableModel(SettingsManager *settings, int columnCount, QObject *parent) : QAbstractTableModel(parent), m_settings(settings), m_columnCount(columnCount), m_fontMetrics(QApplication::font()) {}
 
 int CustomTableModel::rowCount(const QModelIndex &parent) const {
@@ -342,24 +345,46 @@ bool CustomTableModel::renameFileInternal(int row, const QString &rawNewName) {
 
     // 2. Update the struct in memory
     applyRenamedFileInfo(row, newName, newPath);
-    updateExternalPathList({{oldPath, newPath}});
+    updatePathsAfterRename({{oldPath, newPath}});
     return true;
 }
 
-// Keeps the file list passed by another program valid, it is read again on filter changes and F5.
-// All renames of a batch must be passed at once, because files can swap their names (old path -> new path).
-void CustomTableModel::updateExternalPathList(const QHash<QString, QString> &renamedPaths) {
-    for (QString &path : m_renameExtPathList) {
-        const QString oldPath = QDir::cleanPath(path);
-
-        // The file itself or one of its parent folders
-        for (qsizetype length = oldPath.length(); length > 0; length = oldPath.lastIndexOf('/', length - 1)) {
-            const auto it = renamedPaths.constFind(oldPath.left(length));
-            if (it != renamedPaths.constEnd()) {
-                path = it.value() + oldPath.mid(length);
-                break;
-            }
+namespace {
+// Applies renames (old path -> new path) to a path: either it was renamed itself or one of its parent folders
+QString remapPath(const QString &path, const QHash<QString, QString> &renamedPaths) {
+    for (qsizetype length = path.length(); length > 0; length = path.lastIndexOf('/', length - 1)) {
+        const auto it = renamedPaths.constFind(path.left(length));
+        if (it != renamedPaths.constEnd()) {
+            return it.value() + path.mid(length);
         }
+    }
+    return path;
+}
+} // namespace
+
+// Adjusts everything below renamed folders, and the file list passed by another program (it is read again on
+// filter changes and F5). Call it after applyRenamedFileInfo(). All renames within a folder must be passed at
+// once, because files can swap their names.
+void CustomTableModel::updatePathsAfterRename(const QHash<QString, QString> &renamedPaths) {
+    for (QString &path : m_renameExtPathList) {
+        path = remapPath(QDir::cleanPath(path), renamedPaths);
+    }
+
+    const QString newDirectoryPath = remapPath(m_currentDirectoryPath, renamedPaths);
+    const int anchorDelta = newDirectoryPath.length() - m_currentDirectoryPath.length();
+    m_currentDirectoryPath = newDirectoryPath;
+
+    bool changed = false;
+    for (CustomFileInfo &info : m_files) {
+        const QString newPath = remapPath(info.path, renamedPaths);
+        if (newPath == info.path) continue;
+        info.path = newPath;
+        info.filePath = QDir(newPath).filePath(info.name);
+        if (info.anchorPathLength > 0) info.anchorPathLength += anchorDelta;
+        changed = true;
+    }
+    if (changed) {
+        emit dataChanged(createIndex(0, 0), createIndex(rowCount() - 1, columnCount() - 1));
     }
 }
 
@@ -745,72 +770,85 @@ bool CustomTableModel::applyBatchRename(QString *errorMessage) {
     }
     if (ops.empty()) return true;
 
-    // Dependency graph: pendingSource[key(source)] = op; waiterFor[key(source)] = op whose target is this source
-    QHash<QString, int> pendingSource;
-    QHash<QString, int> waiterFor;
-    QList<int> ready;
+    // Rename the innermost files first and their parent folders last, so that all paths remain valid until their turn.
+    // Names only depend on each other within a folder, therefore each level can be handled on its own.
+    std::map<qsizetype, std::vector<int>, std::greater<>> levels;
     for (int i = 0; i < static_cast<int>(ops.size()); ++i) {
-        pendingSource.insert(renameKey(ops[i].from), i);
+        levels[ops[i].from.count('/')].push_back(i);
     }
-    for (int i = 0; i < static_cast<int>(ops.size()); ++i) {
-        const QString targetKey = renameKey(ops[i].to);
-        auto it = pendingSource.constFind(targetKey);
-        if (it != pendingSource.constEnd() && it.value() != i) {
-            waiterFor.insert(targetKey, i);
-        } else {
-            ready.append(i);
-        }
-    }
-
-    auto releaseSource = [&](const QString &sourcePath) {
-        const QString key = renameKey(sourcePath);
-        pendingSource.remove(key);
-        auto w = waiterFor.find(key);
-        if (w != waiterFor.end()) {
-            ready.append(w.value());
-            waiterFor.erase(w);
-        }
-    };
 
     QList<QPair<QString, QString>> journal; // Renames performed (from, to) for reverting
     QString failedFrom, failedTo, failedReason;
-    int remaining = static_cast<int>(ops.size());
+    int remaining = 0;
 
-    while (remaining > 0) {
-        if (ready.isEmpty()) {
-            // Cycle: let a waiting entry whose source someone is waiting for move aside temporarily
-            int c = -1;
-            for (int i = 0; i < static_cast<int>(ops.size()); ++i) {
-                if (!ops[i].done && waiterFor.contains(renameKey(ops[i].from))) { c = i; break; }
+    for (const auto &[depth, level] : levels) {
+        // Dependency graph: pendingSource[key(source)] = op; waiterFor[key(source)] = op whose target is this source
+        QHash<QString, int> pendingSource;
+        QHash<QString, int> waiterFor;
+        QList<int> ready;
+        for (int i : level) {
+            pendingSource.insert(renameKey(ops[i].from), i);
+        }
+        for (int i : level) {
+            const QString targetKey = renameKey(ops[i].to);
+            auto it = pendingSource.constFind(targetKey);
+            if (it != pendingSource.constEnd() && it.value() != i) {
+                waiterFor.insert(targetKey, i);
+            } else {
+                ready.append(i);
             }
-            if (c == -1) { // Must not happen - abort to be safe instead of looping endlessly
-                failedReason = tr("Internal error while ordering the renames");
-                break;
-            }
-
-            const QString tempPath = uniqueTempRenamePath(ops[c].from);
-            QFile f(ops[c].from);
-            if (!f.rename(tempPath)) {
-                failedFrom = ops[c].from; failedTo = tempPath; failedReason = f.errorString();
-                break;
-            }
-            journal.append({ops[c].from, tempPath});
-            const QString oldFrom = ops[c].from;
-            ops[c].from = tempPath;
-            releaseSource(oldFrom);
-            continue;
         }
 
-        const int i = ready.takeFirst();
-        QFile f(ops[i].from);
-        if (!f.rename(ops[i].to)) {
-            failedFrom = ops[i].from; failedTo = ops[i].to; failedReason = f.errorString();
-            break;
+        auto releaseSource = [&](const QString &sourcePath) {
+            const QString key = renameKey(sourcePath);
+            pendingSource.remove(key);
+            auto w = waiterFor.find(key);
+            if (w != waiterFor.end()) {
+                ready.append(w.value());
+                waiterFor.erase(w);
+            }
+        };
+
+        remaining = static_cast<int>(level.size());
+
+        while (remaining > 0) {
+            if (ready.isEmpty()) {
+                // Cycle: let a waiting entry whose source someone is waiting for move aside temporarily
+                int c = -1;
+                for (int i : level) {
+                    if (!ops[i].done && waiterFor.contains(renameKey(ops[i].from))) { c = i; break; }
+                }
+                if (c == -1) { // Must not happen - abort to be safe instead of looping endlessly
+                    failedReason = tr("Internal error while ordering the renames");
+                    break;
+                }
+
+                const QString tempPath = uniqueTempRenamePath(ops[c].from);
+                QFile f(ops[c].from);
+                if (!f.rename(tempPath)) {
+                    failedFrom = ops[c].from; failedTo = tempPath; failedReason = f.errorString();
+                    break;
+                }
+                journal.append({ops[c].from, tempPath});
+                const QString oldFrom = ops[c].from;
+                ops[c].from = tempPath;
+                releaseSource(oldFrom);
+                continue;
+            }
+
+            const int i = ready.takeFirst();
+            QFile f(ops[i].from);
+            if (!f.rename(ops[i].to)) {
+                failedFrom = ops[i].from; failedTo = ops[i].to; failedReason = f.errorString();
+                break;
+            }
+            journal.append({ops[i].from, ops[i].to});
+            ops[i].done = true;
+            remaining--;
+            releaseSource(ops[i].from);
         }
-        journal.append({ops[i].from, ops[i].to});
-        ops[i].done = true;
-        remaining--;
-        releaseSource(ops[i].from);
+
+        if (remaining > 0) break;
     }
 
     if (remaining > 0) {
@@ -839,16 +877,20 @@ bool CustomTableModel::applyBatchRename(QString *errorMessage) {
         return false;
     }
 
-    // SUCCESS -> update the metadata of all rows, one single dataChanged signal
+    // SUCCESS -> update the metadata of all rows, one single dataChanged signal (folders with a new name: one more).
+    // Same order as above: the new path of a file still contains the old name of its folder until that level is done.
     int minRow = -1, maxRow = -1;
-    QHash<QString, QString> renamedPaths;
-    for (const Op &op : ops) {
-        renamedPaths.insert(m_files[op.row].filePath, op.to);
-        applyRenamedFileInfo(op.row, op.finalName, op.to);
-        if (minRow == -1 || op.row < minRow) minRow = op.row;
-        if (op.row > maxRow) maxRow = op.row;
+    for (const auto &[depth, level] : levels) {
+        QHash<QString, QString> renamedPaths;
+        for (int i : level) {
+            const Op &op = ops[i];
+            renamedPaths.insert(m_files[op.row].filePath, op.to);
+            applyRenamedFileInfo(op.row, op.finalName, op.to);
+            if (minRow == -1 || op.row < minRow) minRow = op.row;
+            if (op.row > maxRow) maxRow = op.row;
+        }
+        updatePathsAfterRename(renamedPaths);
     }
-    updateExternalPathList(renamedPaths);
     emit dataChanged(index(minRow, 0), index(maxRow, columnCount() - 1));
     return true;
 }
@@ -1897,17 +1939,17 @@ void CustomTableModel::removeFilePaths(const QSet<QString> &paths) {
 // Updates the row of a file that was renamed on disk outside of the model
 void CustomTableModel::updateRenamedPath(const QString &oldPath, const QString &newPath) {
     for (int i = 0; i < static_cast<int>(m_files.size()); ++i) {
-        if (m_files[i].filePath != oldPath) continue;
-
-        applyRenamedFileInfo(i, QFileInfo(newPath).fileName(), newPath);
-        updateExternalPathList({{oldPath, newPath}});
-        emit dataChanged(createIndex(i, 0), createIndex(i, columnCount() - 1));
-
-        if (!m_renameRowsList.isEmpty()) {
-            recalculateNewNames();
-            emit dataChanged(createIndex(0, eColNewName), createIndex(rowCount() - 1, eColNewName), {Qt::DisplayRole});
+        if (m_files[i].filePath == oldPath) {
+            applyRenamedFileInfo(i, QFileInfo(newPath).fileName(), newPath);
+            emit dataChanged(createIndex(i, 0), createIndex(i, columnCount() - 1));
+            break;
         }
-        return;
+    }
+    updatePathsAfterRename({{oldPath, newPath}});
+
+    if (!m_files.empty() && !m_renameRowsList.isEmpty()) {
+        recalculateNewNames();
+        emit dataChanged(createIndex(0, eColNewName), createIndex(rowCount() - 1, eColNewName), {Qt::DisplayRole});
     }
 }
 
