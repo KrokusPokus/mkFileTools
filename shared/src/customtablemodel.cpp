@@ -1784,6 +1784,7 @@ void CustomTableModel::populateModel_mkLauncher(const QStringList &searchFolders
                         else if (line.startsWith(localKeyShort) && iniNameLocalised.isEmpty()) iniNameLocalised = line.mid(localKeyShort.size());
                         else if (line.startsWith("GenericName=")) iniGenericName = line.mid(12);
                         else if (line.startsWith("NoDisplay=true")) bShowApplication = false;
+                        else if (line.startsWith("Hidden=true")) bForceHidden = true; // counts as deleted, can't be started either
                         else if (line.startsWith("Exec=systemsettings")) {
                             iSystemSettings++;
                             if (line == "Exec=systemsettings") {
