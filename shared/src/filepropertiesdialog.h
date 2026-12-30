@@ -9,7 +9,12 @@
 #include <QLineEdit>
 #include <QFormLayout>
 #include <QPushButton>
+#include <QSet>
 #include <QVBoxLayout>
+
+#include <vector>
+
+#include <sys/types.h>
 
 struct ProgressResult {
     // physical values (symlinks NOT resolved)
@@ -65,6 +70,9 @@ private:
     static void calculateStats(const QStringList &filePaths, AtomicProgressResult &res, const std::atomic<bool> &abortFlag);
     void setupUi(const QFileInfo &fileInfo);
     void setupUiMultiMode();
+    QLayout *createMultiPermissionGrid();
+    void loadMultiPermissions();
+    bool applyMultiPermissions();
     void initiateStatsCalculation();
     QString getFileType(const QFileInfo &info);
     void onOkPressed();
@@ -97,6 +105,18 @@ private:
     QLabel *m_groupLabel = nullptr;
     QLabel *m_permLabel = nullptr;
     QCheckBox *m_permCBs[3][3]{};   // The '{}' initializes all 9 pointers to nullptr
+
+    // Multi mode: checkbox for one permission of all selected elements. Partially checked = keep it as it is
+    struct PermissionBox {
+        QCheckBox *checkBox = nullptr;
+        mode_t bit = 0;
+        bool forFiles = true;
+        bool forFolders = true;
+        Qt::CheckState initialState = Qt::Unchecked;
+    };
+    std::vector<PermissionBox> m_permissionBoxes;
+    QLabel *m_permHintLabel = nullptr;
+    QSet<QString> m_unreadablePaths; // broken links etc., named in the hint
 
     AtomicProgressResult m_progress;
     QTimer *m_updateTimer{nullptr};

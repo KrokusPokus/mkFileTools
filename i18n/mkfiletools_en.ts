@@ -227,64 +227,64 @@
 <context>
     <name>DeleteConfirmationDialog</name>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1325"/>
-        <location filename="../shared/src/helpers.cpp" line="1335"/>
+        <location filename="../shared/src/helpers.cpp" line="1324"/>
+        <location filename="../shared/src/helpers.cpp" line="1334"/>
         <source>Delete File</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1326"/>
+        <location filename="../shared/src/helpers.cpp" line="1325"/>
         <source>Do you really want to move this file into the recycle bin?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1328"/>
-        <location filename="../shared/src/helpers.cpp" line="1338"/>
+        <location filename="../shared/src/helpers.cpp" line="1327"/>
+        <location filename="../shared/src/helpers.cpp" line="1337"/>
         <source>Delete multiple elements</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1329"/>
+        <location filename="../shared/src/helpers.cpp" line="1328"/>
         <source>Do you really want to move these %1 files into the recycle bin?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1333"/>
+        <location filename="../shared/src/helpers.cpp" line="1332"/>
         <source>This process cannot be undone.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1336"/>
+        <location filename="../shared/src/helpers.cpp" line="1335"/>
         <source>Are you sure you want to delete this file permanently?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1339"/>
+        <location filename="../shared/src/helpers.cpp" line="1338"/>
         <source>Are you sure you want to delete these %1 files permanently?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1395"/>
+        <location filename="../shared/src/helpers.cpp" line="1394"/>
         <source>Name:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1397"/>
+        <location filename="../shared/src/helpers.cpp" line="1396"/>
         <source>Size:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1399"/>
+        <location filename="../shared/src/helpers.cpp" line="1398"/>
         <source>Date:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1408"/>
+        <location filename="../shared/src/helpers.cpp" line="1407"/>
         <source>Delete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1409"/>
+        <location filename="../shared/src/helpers.cpp" line="1408"/>
         <source>Cancel</source>
         <translation></translation>
     </message>
@@ -446,17 +446,17 @@
 <context>
     <name>FilePropertiesDialog</name>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="37"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="57"/>
         <source>Properties of %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="33"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="53"/>
         <source>Properties of %1 elements</source>
         <translation></translation>
     </message>
     <message numerus="yes">
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="82"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="102"/>
         <source>&lt;strong&gt;%n element selected&lt;/strong&gt;</source>
         <translation>
             <numerusform></numerusform>
@@ -464,191 +464,241 @@
         </translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="103"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="247"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="283"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="123"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="389"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="425"/>
         <source>Calculating content...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="105"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="230"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="125"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="372"/>
         <source>Calculating size...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="107"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="131"/>
         <source>Multiple types</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="109"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="201"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="133"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="343"/>
         <source>Type:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="110"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="134"/>
         <source>Total size:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="111"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="246"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="282"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="135"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="388"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="424"/>
         <source>Content:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="125"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="437"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="167"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="579"/>
         <source>OK</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="126"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="438"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="168"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="580"/>
         <source>Cancel</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="209"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="191"/>
+        <source>eXecute (files)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="192"/>
+        <source>Open (folders)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="237"/>
+        <source>different</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="269"/>
+        <source>%n element(s) belong to other users and will not be changed.</source>
+        <translation>
+            <numerusform>%n element belongs to another user and will not be changed.</numerusform>
+            <numerusform>%n elements belong to other users and will not be changed.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="272"/>
+        <source>%n element(s) cannot be read (e.g. broken links) and will not be changed.</source>
+        <translation>
+            <numerusform>%n element cannot be read (e.g. a broken link) and will not be changed.</numerusform>
+            <numerusform>%n elements cannot be read (e.g. broken links) and will not be changed.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="351"/>
         <source>MimeType:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="218"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="360"/>
         <source>Path:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="225"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="367"/>
         <source>Size:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="236"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="461"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="471"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="378"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="603"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="613"/>
         <source>%1 (%2 Bytes)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="265"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="407"/>
         <source>Target:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="273"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="415"/>
         <source>Target (raw):</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="304"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="446"/>
         <source>Created:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="311"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="453"/>
         <source>Modified:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="318"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="460"/>
         <source>Accessed:</source>
         <translation></translation>
     </message>
+    <message numerus="yes">
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="918"/>
+        <source>The permissions of %n element(s) could not be changed:</source>
+        <translation>
+            <numerusform>The permissions of %n element could not be changed:</numerusform>
+            <numerusform>The permissions of %n elements could not be changed:</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="340"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="146"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="482"/>
         <source>Owner:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="344"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="147"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="486"/>
         <source>Group:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="348"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="148"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="490"/>
         <source>Permissions:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="360"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="189"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="502"/>
         <source>Read</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="361"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="189"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="503"/>
         <source>Write</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="362"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="194"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="504"/>
         <source>eXecute</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="365"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="203"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="507"/>
         <source>Owner</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="365"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="203"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="507"/>
         <source>Group</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="365"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="203"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="507"/>
         <source>Others</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="383"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="390"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="240"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="525"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="532"/>
         <source>%1 (%2)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="476"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="493"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="618"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="635"/>
         <source>  Real: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="484"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="489"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="626"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="631"/>
         <source>%1 Files, %2 Folders</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="636"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="778"/>
         <source>SymLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="639"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="781"/>
         <source>Folder</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="642"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="784"/>
         <source>File</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="642"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="784"/>
         <source>-File</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="678"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="701"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="823"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="846"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="917"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="702"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="847"/>
         <source>Failed to set permissions for:
 %1
 
@@ -656,17 +706,17 @@ Do you have sufficient rights?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="667"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="812"/>
         <source>Invalid file name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="673"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="818"/>
         <source>A file with this name already exists</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="678"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="823"/>
         <source>Failed to rename:
 %1
 
@@ -677,32 +727,32 @@ Do you have sufficient rights?</source>
 <context>
     <name>Helpers</name>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1545"/>
+        <location filename="../shared/src/helpers.cpp" line="1527"/>
         <source>Run</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1531"/>
+        <location filename="../shared/src/helpers.cpp" line="1513"/>
         <source>The file could not be executed:&lt;br&gt;&lt;br&gt;%1&lt;br&gt;&lt;br&gt;%2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1540"/>
+        <location filename="../shared/src/helpers.cpp" line="1522"/>
         <source>The script has Windows line endings (CRLF). Convert it to Unix line endings (LF) to run it.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1624"/>
+        <location filename="../shared/src/helpers.cpp" line="1606"/>
         <source>Run in Terminal</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1625"/>
+        <location filename="../shared/src/helpers.cpp" line="1607"/>
         <source>No terminal emulator could be found or started.</source>
         <translation></translation>
     </message>
     <message numerus="yes">
-        <location filename="../shared/src/helpers.cpp" line="773"/>
+        <location filename="../shared/src/helpers.cpp" line="772"/>
         <source>%n link(s) could not be created:</source>
         <translation>
             <numerusform>%n link could not be created:</numerusform>
@@ -710,7 +760,7 @@ Do you have sufficient rights?</source>
         </translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="778"/>
+        <location filename="../shared/src/helpers.cpp" line="777"/>
         <source>Error</source>
         <translation></translation>
     </message>
@@ -1334,12 +1384,12 @@ Do you have sufficient rights?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2324"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2319"/>
         <source>New Folder</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2376"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2371"/>
         <source>New Text Document</source>
         <translation></translation>
     </message>

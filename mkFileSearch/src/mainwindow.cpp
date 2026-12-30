@@ -1487,11 +1487,6 @@ void MainWindow::action_ListViewFileProperties() {
         pathList = { m_currentDirectory };
     }
 
-    if (pathList.size() > 1) {
-        Helpers::showKdePropertiesDialog(pathList, this);
-        return;
-    }
-
     auto *dialog = new FilePropertiesDialog(pathList);
     connect(dialog, &FilePropertiesDialog::fileRenamed, m_abstractModel, &CustomTableModel::updateRenamedPath);
     connect(dialog, &FilePropertiesDialog::fileRenamed, this, [this](const QString &oldPath, const QString &newPath) {

@@ -38,7 +38,6 @@
 #include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/OpenUrlJob>
-#include <KPropertiesDialog>
 #include <KService>
 #include <QDBusConnection>
 #include <QDBusError>
@@ -1417,23 +1416,6 @@ namespace Helpers {
         }
 
         return true;
-    }
-
-    void showKdePropertiesDialog(const QStringList &filePaths, QWidget *parent = nullptr) {
-        if (filePaths.isEmpty()) {
-            return;
-        }
-
-        // Convert paths into QUrl
-        QList<QUrl> urls;
-        urls.reserve(filePaths.size());
-        for (const QString &path : filePaths) {
-            urls.append(QUrl::fromLocalFile(path));
-        }
-
-        // Opens the native KDE/Dolphin properties dialog
-        // Takes care of single and multiple selection automatically!
-        KPropertiesDialog::showDialog(urls, parent);
     }
 
     void openUrlsWithKIO(const QList<QUrl> &urls) {
