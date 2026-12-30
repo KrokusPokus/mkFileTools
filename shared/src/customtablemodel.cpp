@@ -743,12 +743,8 @@ QString CustomTableModel::computeNewName(const CustomFileInfo &item, int seqInde
     return fileName;
 }
 
-// Performs the batch rename as "all or nothing":
-//  - If there are conflicts (see recalculateNewNames), it does not even start.
-//  - Order by dependencies: whoever needs a target that is still occupied by another source
-//    waits until that one has been renamed. Chains like 1->2, 2->3 thus work without intermediate names.
-//  - Real cycles (a<->b, a->b->c->a) are resolved by moving one entry to a temporary name for a moment.
-//  - If a rename fails, all previous ones are reverted in reverse order.
+// Performs the batch rename as "all or nothing", see renameFiles().
+// If there are conflicts (see recalculateNewNames), it does not even start.
 bool CustomTableModel::applyBatchRename(QString *errorMessage) {
     if (m_files.empty() || m_renameRowsList.isEmpty())
         return true;
@@ -760,15 +756,90 @@ bool CustomTableModel::applyBatchRename(QString *errorMessage) {
         return false;
     }
 
-    struct Op { int row; QString from; QString to; QString finalName; bool done = false; };
+    struct Op { int row; QString to; QString finalName; };
     std::vector<Op> ops;
+    QList<QPair<QString, QString>> renames;
     for (int row : std::as_const(m_renameRowsList)) {
         if (row < 0 || row >= static_cast<int>(m_files.size())) continue;
         const auto &file = m_files[row];
         if (file.newName == file.name) continue;
-        ops.push_back({row, file.filePath, QDir::cleanPath(QDir(file.path).filePath(file.newName)), file.newName});
+        const QString to = QDir::cleanPath(QDir(file.path).filePath(file.newName));
+        ops.push_back({row, to, file.newName});
+        renames.append({file.filePath, to});
     }
     if (ops.empty()) return true;
+
+    if (!renameFiles(renames, errorMessage)) {
+        return false;
+    }
+
+    // Update the metadata of all rows, one single dataChanged signal (folders with a new name: one more).
+    // Innermost files first, as in renameFiles(): the new path of a file still contains the old name of its folder
+    // until that level is done.
+    std::map<qsizetype, std::vector<int>, std::greater<>> levels;
+    for (int i = 0; i < static_cast<int>(ops.size()); ++i) {
+        levels[renames[i].first.count('/')].push_back(i);
+    }
+
+    int minRow = -1, maxRow = -1;
+    for (const auto &[depth, level] : levels) {
+        QHash<QString, QString> renamedPaths;
+        for (int i : level) {
+            const Op &op = ops[i];
+            renamedPaths.insert(m_files[op.row].filePath, op.to);
+            applyRenamedFileInfo(op.row, op.finalName, op.to);
+            if (minRow == -1 || op.row < minRow) minRow = op.row;
+            if (op.row > maxRow) maxRow = op.row;
+        }
+        updatePathsAfterRename(renamedPaths);
+    }
+    emit dataChanged(index(minRow, 0), index(maxRow, columnCount() - 1));
+    return true;
+}
+
+// Renames files of the current folder (old path -> new path) and updates their rows, so that the selection stays on them
+bool CustomTableModel::renameFilesInFolder(const QList<QPair<QString, QString>> &renames, QString *errorMessage) {
+    if (!renameFiles(renames, errorMessage)) {
+        return false;
+    }
+
+    QHash<QString, QString> newPaths;
+    for (const auto &[from, to] : renames) {
+        newPaths.insert(from, to);
+        // The caches compare path and date only: files that take over a name must not get the picture of its former owner
+        for (const QString &path : {from, to}) {
+            m_individualIconCache.remove(path);
+            m_individualThumbnailCache.remove(path);
+            m_CrcCache.remove(path);
+        }
+    }
+
+    int minRow = -1, maxRow = -1;
+    for (int row = 0; row < static_cast<int>(m_files.size()); ++row) {
+        const auto it = newPaths.constFind(m_files[row].filePath);
+        if (it == newPaths.constEnd()) continue;
+        applyRenamedFileInfo(row, QFileInfo(it.value()).fileName(), it.value());
+        if (minRow == -1) minRow = row;
+        maxRow = row;
+    }
+    if (minRow != -1) {
+        emit dataChanged(index(minRow, 0), index(maxRow, columnCount() - 1));
+    }
+    return true;
+}
+
+// Renames files (old path -> new path) as "all or nothing". Conflicts must have been checked before.
+//  - Order by dependencies: whoever needs a target that is still occupied by another source
+//    waits until that one has been renamed. Chains like 1->2, 2->3 thus work without intermediate names.
+//  - Real cycles (a<->b, a->b->c->a) are resolved by moving one entry to a temporary name for a moment.
+//  - If a rename fails, all previous ones are reverted in reverse order.
+bool CustomTableModel::renameFiles(const QList<QPair<QString, QString>> &renames, QString *errorMessage) {
+    struct Op { QString from; QString to; bool done = false; };
+    std::vector<Op> ops;
+    ops.reserve(renames.size());
+    for (const auto &[from, to] : renames) {
+        ops.push_back({from, to});
+    }
 
     // Rename the innermost files first and their parent folders last, so that all paths remain valid until their turn.
     // Names only depend on each other within a folder, therefore each level can be handled on its own.
@@ -877,21 +948,6 @@ bool CustomTableModel::applyBatchRename(QString *errorMessage) {
         return false;
     }
 
-    // SUCCESS -> update the metadata of all rows, one single dataChanged signal (folders with a new name: one more).
-    // Same order as above: the new path of a file still contains the old name of its folder until that level is done.
-    int minRow = -1, maxRow = -1;
-    for (const auto &[depth, level] : levels) {
-        QHash<QString, QString> renamedPaths;
-        for (int i : level) {
-            const Op &op = ops[i];
-            renamedPaths.insert(m_files[op.row].filePath, op.to);
-            applyRenamedFileInfo(op.row, op.finalName, op.to);
-            if (minRow == -1 || op.row < minRow) minRow = op.row;
-            if (op.row > maxRow) maxRow = op.row;
-        }
-        updatePathsAfterRename(renamedPaths);
-    }
-    emit dataChanged(index(minRow, 0), index(maxRow, columnCount() - 1));
     return true;
 }
 

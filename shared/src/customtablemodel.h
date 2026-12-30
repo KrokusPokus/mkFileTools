@@ -252,10 +252,12 @@ public:
     void setRenameRows(const QSet<int> &rowSet, const QList<int> &rowList);
     void setRenameRules(const RenameRules &rules);
     bool applyBatchRename(QString *errorMessage = nullptr);
+    bool renameFilesInFolder(const QList<QPair<QString, QString>> &renames, QString *errorMessage = nullptr);
     int renameConflictCount() const { return m_renameConflictCount; }
     bool hasRenameRows() const { return !m_renameRowsList.isEmpty(); }
 
 private:
+    static bool renameFiles(const QList<QPair<QString, QString>> &renames, QString *errorMessage);
     bool renameFileInternal(int row, const QString &rawNewName);
     void updatePathsAfterRename(const QHash<QString, QString> &renamedPaths);
     void applyRenamedFileInfo(int row, const QString &newName, const QString &newPath);

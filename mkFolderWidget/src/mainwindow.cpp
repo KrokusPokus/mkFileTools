@@ -2,6 +2,7 @@
 #include "customitemdelegates.h"
 #include "customproxystyle.h"
 #include "filepropertiesdialog.h"
+#include "numbershift.h"
 #include "stylesheets.h"
 
 #include <QActionGroup>
@@ -1335,6 +1336,30 @@ void MainWindow::action_ListViewRenameFiles() {
     activeView->edit(proxyIndex);
 }
 
+// Shifts the numbering of the selected files. If only one is selected, all following files of its series are shifted, too.
+void MainWindow::action_ListViewShiftNumbers() {
+    QList<NumberShift::File> selectedFiles;
+    QList<NumberShift::File> visibleFiles;
+    for (int row = 0; row < m_proxyModel->rowCount(); ++row) {   // in the order of the view
+        const QModelIndex proxyIndex = m_proxyModel->index(row, CustomTableModel::eColName);
+        const QModelIndex sourceIndex = m_proxyModel->mapToSource(proxyIndex);
+        const NumberShift::File file{m_abstractModel->filePath(sourceIndex), m_abstractModel->isDirectory(sourceIndex.row())};
+        visibleFiles.append(file);
+        if (m_selectionModel->isSelected(proxyIndex)) {
+            selectedFiles.append(file);
+        }
+    }
+    if (selectedFiles.isEmpty()) return;
+
+    NumberShiftDialog dialog(NumberShift(selectedFiles, visibleFiles), this);
+    if (dialog.exec() != QDialog::Accepted) return;
+
+    QString errorMessage;
+    if (!m_abstractModel->renameFilesInFolder(dialog.renames(), &errorMessage)) {
+        QMessageBox::warning(this, tr("Rename"), errorMessage);
+    }
+}
+
 void MainWindow::action_ListViewFileProperties() {
     QStringList pathList = getActiveViewPathList();
     if (pathList.isEmpty()) {
@@ -2140,6 +2165,10 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
                 }
                 else if (keyEvent->key() == Qt::Key_L) {
                     action_ListViewBrowseToLinkTarget();
+                    return true;
+                }
+                else if (keyEvent->key() == Qt::Key_M) {
+                    action_ListViewShiftNumbers();
                     return true;
                 }
                 else if (keyEvent->key() == Qt::Key_N) {

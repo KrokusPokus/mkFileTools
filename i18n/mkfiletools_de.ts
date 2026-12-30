@@ -85,22 +85,22 @@
 <context>
     <name>CustomListView</name>
     <message>
-        <location filename="../shared/src/customlistview.cpp" line="149"/>
+        <location filename="../shared/src/customlistview.cpp" line="150"/>
         <source>Copy here</source>
         <translation>Hierher kopieren</translation>
     </message>
     <message>
-        <location filename="../shared/src/customlistview.cpp" line="150"/>
+        <location filename="../shared/src/customlistview.cpp" line="151"/>
         <source>Move here</source>
         <translation>Hierher verschieben</translation>
     </message>
     <message>
-        <location filename="../shared/src/customlistview.cpp" line="151"/>
+        <location filename="../shared/src/customlistview.cpp" line="152"/>
         <source>Link here</source>
         <translation>Hierher verknüpfen</translation>
     </message>
     <message>
-        <location filename="../shared/src/customlistview.cpp" line="152"/>
+        <location filename="../shared/src/customlistview.cpp" line="153"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -108,67 +108,67 @@
 <context>
     <name>CustomTableModel</name>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="237"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="240"/>
         <source>Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="239"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="242"/>
         <source>New Name</source>
         <translation>Neuer Name</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="241"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="244"/>
         <source>Path</source>
         <translation>Pfad</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="243"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="246"/>
         <source>Size</source>
         <translation>Größe</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="245"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="248"/>
         <source>Changed</source>
         <translation>Geändert</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="247"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="250"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="249"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="252"/>
         <source>Rating</source>
         <translation>Qualität</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="251"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="254"/>
         <source>Count</source>
         <translation>Treffer</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="253"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="256"/>
         <source>CRC</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="591"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="646"/>
         <source>Invalid file name</source>
         <translation>Ungültiger Dateiname</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="593"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="648"/>
         <source>Several files would get this name</source>
         <translation>Mehrere Dateien würden diesen Namen erhalten</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="602"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="657"/>
         <source>A file with this name already exists</source>
         <translation>Eine Datei mit diesem Namen existiert bereits</translation>
     </message>
     <message numerus="yes">
-        <location filename="../shared/src/customtablemodel.cpp" line="704"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="755"/>
         <source>Renaming was not started because of %n name conflict(s).</source>
         <translation>
             <numerusform>Umbenennen wurde wegen %n Namenskonflikt nicht gestartet.</numerusform>
@@ -176,27 +176,27 @@
         </translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="757"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="893"/>
         <source>Internal error while ordering the renames</source>
         <translation>Interner Fehler beim Festlegen der Umbenennungs-Reihenfolge</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="798"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="937"/>
         <source>Renaming &quot;%1&quot; to &quot;%2&quot; failed: %3</source>
         <translation>„%1“ konnte nicht in „%2“ umbenannt werden: %3</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="803"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="942"/>
         <source>No files were renamed, all changes have been reverted.</source>
         <translation>Es wurden keine Dateien umbenannt, alle Änderungen wurden rückgängig gemacht.</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="805"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="944"/>
         <source>The following files could not be reverted and still have their new or temporary name:</source>
         <translation>Folgende Dateien konnten nicht zurückbenannt werden und tragen noch ihren neuen oder temporären Namen:</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtablemodel.cpp" line="1746"/>
+        <location filename="../shared/src/customtablemodel.cpp" line="1891"/>
         <source>System Settings:</source>
         <translation>Systemeinstellungen:</translation>
     </message>
@@ -204,22 +204,22 @@
 <context>
     <name>CustomTableView</name>
     <message>
-        <location filename="../shared/src/customtableview.cpp" line="151"/>
+        <location filename="../shared/src/customtableview.cpp" line="152"/>
         <source>Copy here</source>
         <translation>Hierher kopieren</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtableview.cpp" line="152"/>
+        <location filename="../shared/src/customtableview.cpp" line="153"/>
         <source>Move here</source>
         <translation>Hierher verschieben</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtableview.cpp" line="153"/>
+        <location filename="../shared/src/customtableview.cpp" line="154"/>
         <source>Link here</source>
         <translation>Hierher verknüpfen</translation>
     </message>
     <message>
-        <location filename="../shared/src/customtableview.cpp" line="154"/>
+        <location filename="../shared/src/customtableview.cpp" line="155"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -227,64 +227,64 @@
 <context>
     <name>DeleteConfirmationDialog</name>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1231"/>
-        <location filename="../shared/src/helpers.cpp" line="1241"/>
+        <location filename="../shared/src/helpers.cpp" line="1325"/>
+        <location filename="../shared/src/helpers.cpp" line="1335"/>
         <source>Delete File</source>
         <translation>Datei löschen</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1232"/>
+        <location filename="../shared/src/helpers.cpp" line="1326"/>
         <source>Do you really want to move this file into the recycle bin?</source>
         <translation>Möchtest du diese Datei wirklich in den Papierkorb verschieben?</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1234"/>
-        <location filename="../shared/src/helpers.cpp" line="1244"/>
+        <location filename="../shared/src/helpers.cpp" line="1328"/>
+        <location filename="../shared/src/helpers.cpp" line="1338"/>
         <source>Delete multiple elements</source>
         <translation>Mehrere Dateien löschen</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1235"/>
+        <location filename="../shared/src/helpers.cpp" line="1329"/>
         <source>Do you really want to move these %1 files into the recycle bin?</source>
         <translation>Möchtest du diese %1 Dateien wirklich in den Papierkorb verschieben?</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1239"/>
+        <location filename="../shared/src/helpers.cpp" line="1333"/>
         <source>This process cannot be undone.</source>
         <translation>Dieser Vorgang kann nicht rückgängig gemacht werden.</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1242"/>
+        <location filename="../shared/src/helpers.cpp" line="1336"/>
         <source>Are you sure you want to delete this file permanently?</source>
         <translation>Möchtest du diese Datei wirklich unwiderruflich löschen?</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1245"/>
+        <location filename="../shared/src/helpers.cpp" line="1339"/>
         <source>Are you sure you want to delete these %1 files permanently?</source>
         <translation>Möchtest du diese %1 Dateien wirklich unwiderruflich löschen?</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1301"/>
+        <location filename="../shared/src/helpers.cpp" line="1395"/>
         <source>Name:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1303"/>
+        <location filename="../shared/src/helpers.cpp" line="1397"/>
         <source>Size:</source>
         <translation>Größe:</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1305"/>
+        <location filename="../shared/src/helpers.cpp" line="1399"/>
         <source>Date:</source>
         <translation>Datum:</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1314"/>
+        <location filename="../shared/src/helpers.cpp" line="1408"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1315"/>
+        <location filename="../shared/src/helpers.cpp" line="1409"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -292,153 +292,153 @@
 <context>
     <name>FileOperation</name>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="112"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="148"/>
         <source>Scanning files...</source>
         <translation>Scanne Dateien...</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="174"/>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="728"/>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1373"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="213"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="789"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1449"/>
         <source>Symlink target does not exist</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="191"/>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="744"/>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1388"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="230"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="805"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1464"/>
         <source>Could not remove source symlink after move</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="224"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="263"/>
         <source>moveToTrash() failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="238"/>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="810"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="277"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="887"/>
         <source>File deletion failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="259"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="298"/>
         <source>Link creation failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="400"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="427"/>
         <source>Source deletion during move failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="441"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="468"/>
         <source>CRC-Twin source deletion during move failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="351"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="390"/>
         <source>Source and target are the same file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="339"/>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="503"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="378"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="530"/>
         <source>Special file (device or socket) cannot be copied, skipped</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="419"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="446"/>
         <source>Content comparison of source and target failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="497"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="524"/>
         <source>Could not create FIFO at target</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="559"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="586"/>
         <source>CopyOrMove failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="563"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="590"/>
         <source>Source deletion after successful move failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="587"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="614"/>
         <source>Cannot copy or move a folder into itself</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="599"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="626"/>
         <source>Symlink loop detected, folder skipped</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="655"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="696"/>
         <source>Failed to remove blocking file for directory creation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="663"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="704"/>
         <source>Failed to create directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="699"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="741"/>
         <source>Failed to create target directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="828"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="905"/>
         <source>Empty folder deletion failed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="896"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="972"/>
         <source>Could not restore original target from backup</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="913"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="989"/>
         <source>Could not remove backup of replaced target</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="928"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1004"/>
         <source> (Copy)</source>
         <translation> (Kopie)</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="928"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1004"/>
         <source> (Copy %1)</source>
         <translation> (Kopie %1)</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1326"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="1402"/>
         <source>Scanning files for retry...</source>
         <translation>Scanne Pfade für Neuversuch...</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="840"/>
         <source>Could not remove source folder after move</source>
         <translation>Quellordner konnte nach dem Verschieben nicht entfernt werden</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="841"/>
         <source>Source folder is not empty after move (new files were added)</source>
         <translation>Quellordner ist nach dem Verschieben nicht leer (neue Dateien sind hinzugekommen)</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="407"/>
         <source>A folder with this name already exists at the target</source>
         <translation>Am Ziel gibt es bereits einen Ordner mit diesem Namen</translation>
     </message>
     <message>
-        <location filename="../mkTransactionHandler/src/fileoperation.cpp"/>
+        <location filename="../mkTransactionHandler/src/fileoperation.cpp" line="658"/>
         <source>No permission to read the folder</source>
         <translation>Keine Berechtigung, den Ordner zu lesen</translation>
     </message>
@@ -446,17 +446,17 @@
 <context>
     <name>FilePropertiesDialog</name>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="30"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="33"/>
         <source>Properties of %1 elements</source>
         <translation>Eigenschaften von %1 Elementen</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="34"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="37"/>
         <source>Properties of %1</source>
         <translation>Eigenschaften von %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="79"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="82"/>
         <source>&lt;strong&gt;%n element selected&lt;/strong&gt;</source>
         <translation>
             <numerusform>&lt;strong&gt;%n Element ausgewählt&lt;/strong&gt;</numerusform>
@@ -464,190 +464,191 @@
         </translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="100"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="243"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="279"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="103"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="247"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="283"/>
         <source>Calculating content...</source>
         <translation>Berechne Inhalt...</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="102"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="226"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="105"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="230"/>
         <source>Calculating size...</source>
         <translation>Berechne Größe...</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="104"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="107"/>
         <source>Multiple types</source>
         <translation>Verschiedene Typen</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="106"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="197"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="109"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="201"/>
         <source>Type:</source>
         <translation>Typ:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="107"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="110"/>
         <source>Total size:</source>
         <translation>Gesamtgröße:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="108"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="242"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="278"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="111"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="246"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="282"/>
         <source>Content:</source>
         <translation>Inhalt:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="122"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="432"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="125"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="437"/>
         <source>OK</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="123"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="433"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="126"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="438"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="205"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="209"/>
         <source>MimeType:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="214"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="218"/>
         <source>Path:</source>
         <translation>Pfad:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="221"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="225"/>
         <source>Size:</source>
         <translation>Größe:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="232"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="456"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="466"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="236"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="461"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="471"/>
         <source>%1 (%2 Bytes)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="261"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="265"/>
         <source>Target:</source>
         <translation>Ziel:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="269"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="273"/>
         <source>Target (raw):</source>
         <translation>Ziel (orig.):</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="300"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="304"/>
         <source>Created:</source>
         <translation>Erstellt:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="307"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="311"/>
         <source>Modified:</source>
         <translation>Geändert:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="314"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="318"/>
         <source>Accessed:</source>
         <translation>Letzter Zugriff:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="336"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="340"/>
         <source>Owner:</source>
         <translation>Eigentümer:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="340"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="344"/>
         <source>Group:</source>
         <translation>Gruppe:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="344"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="348"/>
         <source>Permissions:</source>
         <translation>Berechtigungen:</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="356"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="360"/>
         <source>Read</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="357"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="361"/>
         <source>Write</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="358"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="362"/>
         <source>eXecute</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="361"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="365"/>
         <source>Owner</source>
         <translation>Eigentümer</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="361"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="365"/>
         <source>Group</source>
         <translation>Gruppe</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="361"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="365"/>
         <source>Others</source>
         <translation>Sonstige</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="379"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="386"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="383"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="390"/>
         <source>%1 (%2)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="471"/>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="488"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="476"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="493"/>
         <source>  Real: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="479"/>
         <location filename="../shared/src/filepropertiesdialog.cpp" line="484"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="489"/>
         <source>%1 Files, %2 Folders</source>
         <translation>%1 Dateien, %2 Ordner</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="631"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="636"/>
         <source>SymLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="634"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="639"/>
         <source>Folder</source>
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="637"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="642"/>
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="637"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="642"/>
         <source>-File</source>
         <translation>-Datei</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="663"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="678"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="701"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp" line="664"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="702"/>
         <source>Failed to set permissions for:
 %1
 
@@ -655,17 +656,17 @@ Do you have sufficient rights?</source>
         <translation>Rechte für Datei &apos;%1&apos; konnten nicht überschrieben werden. Besitzt du ausreichende Zugriffs-Rechte?</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="667"/>
         <source>Invalid file name</source>
         <translation>Ungültiger Dateiname</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="673"/>
         <source>A file with this name already exists</source>
         <translation>Eine Datei mit diesem Namen existiert bereits</translation>
     </message>
     <message>
-        <location filename="../shared/src/filepropertiesdialog.cpp"/>
+        <location filename="../shared/src/filepropertiesdialog.cpp" line="678"/>
         <source>Failed to rename:
 %1
 
@@ -679,32 +680,32 @@ Do you have sufficient rights?</source>
 <context>
     <name>Helpers</name>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1451"/>
+        <location filename="../shared/src/helpers.cpp" line="1545"/>
         <source>Run</source>
         <translation>Ausführen</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1437"/>
+        <location filename="../shared/src/helpers.cpp" line="1531"/>
         <source>The file could not be executed:&lt;br&gt;&lt;br&gt;%1&lt;br&gt;&lt;br&gt;%2</source>
         <translation>Die Datei konnte nicht ausgeführt werden:&lt;br&gt;&lt;br&gt;%1&lt;br&gt;&lt;br&gt;%2</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1446"/>
+        <location filename="../shared/src/helpers.cpp" line="1540"/>
         <source>The script has Windows line endings (CRLF). Convert it to Unix line endings (LF) to run it.</source>
         <translation>Das Skript hat Windows-Zeilenenden (CRLF). Um es auszuführen, muss es in Unix-Zeilenenden (LF) umgewandelt werden.</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1530"/>
+        <location filename="../shared/src/helpers.cpp" line="1624"/>
         <source>Run in Terminal</source>
         <translation>Ausführen in Terminal</translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp" line="1531"/>
+        <location filename="../shared/src/helpers.cpp" line="1625"/>
         <source>No terminal emulator could be found or started.</source>
         <translation>Es konnte kein Terminal-Emulator gefunden oder gestartet werden.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../shared/src/helpers.cpp"/>
+        <location filename="../shared/src/helpers.cpp" line="773"/>
         <source>%n link(s) could not be created:</source>
         <translation>
             <numerusform>%n Link konnte nicht angelegt werden:</numerusform>
@@ -712,7 +713,7 @@ Do you have sufficient rights?</source>
         </translation>
     </message>
     <message>
-        <location filename="../shared/src/helpers.cpp"/>
+        <location filename="../shared/src/helpers.cpp" line="778"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
@@ -749,11 +750,11 @@ Do you have sufficient rights?</source>
     </message>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="458"/>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1283"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1300"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="276"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1227"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="220"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1108"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1251"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="221"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1112"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="255"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="862"/>
         <source>Open</source>
@@ -769,7 +770,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="474"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="292"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="231"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="232"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="271"/>
         <source>Copy Path</source>
         <translation>Pfad kopieren</translation>
@@ -777,7 +778,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="479"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="297"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="236"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="237"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="276"/>
         <source>Cut</source>
         <translation>Ausschneiden</translation>
@@ -785,7 +786,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="484"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="302"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="241"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="242"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="281"/>
         <source>Copy</source>
         <translation>Kopieren</translation>
@@ -793,7 +794,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="489"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="307"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="246"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="247"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="286"/>
         <source>Delete</source>
         <translation>Löschen</translation>
@@ -801,7 +802,8 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="494"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="312"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="251"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="252"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1359"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="291"/>
         <source>Rename</source>
         <translation>Umbenennen</translation>
@@ -911,7 +913,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="499"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="317"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="256"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="257"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="296"/>
         <source>Properties</source>
         <translation>Eigenschaften</translation>
@@ -919,7 +921,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="504"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="322"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="279"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="280"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="301"/>
         <source>List</source>
         <translation>Liste</translation>
@@ -927,7 +929,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="510"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="328"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="285"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="286"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="307"/>
         <source>Details</source>
         <translation></translation>
@@ -935,7 +937,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="516"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="334"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="291"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="292"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="313"/>
         <source>Thumbnails</source>
         <translation></translation>
@@ -944,7 +946,7 @@ Do you have sufficient rights?</source>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="191"/>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="528"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="346"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="316"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="317"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="331"/>
         <source>Name</source>
         <translation></translation>
@@ -952,7 +954,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="532"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="350"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="320"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="321"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="335"/>
         <source>Size</source>
         <translation>Größe</translation>
@@ -960,7 +962,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="536"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="354"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="324"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="325"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="339"/>
         <source>Date</source>
         <translation>Datum</translation>
@@ -968,7 +970,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="540"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="358"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="328"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="329"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="343"/>
         <source>Type</source>
         <translation>Typ</translation>
@@ -976,7 +978,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="551"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="369"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="339"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="340"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="354"/>
         <source>A-Z</source>
         <translation></translation>
@@ -984,7 +986,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="555"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="373"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="343"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="344"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="358"/>
         <source>Z-A</source>
         <translation></translation>
@@ -1000,32 +1002,32 @@ Do you have sufficient rights?</source>
         <translation>(Regex Suchbegriff für Inhalt)</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="792"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="816"/>
         <source>   (Searching...)</source>
         <translation>   (Suche läuft...)</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="806"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="830"/>
         <source>%1   (Searching... %2 hits in %3 items)</source>
         <translation>%1   (Suche läuft... %2 Treffer in %3 Items)</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="808"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="832"/>
         <source>%1   (Searching... %2 matches spread across %3 files of %4 searched)</source>
         <translation>%1   (Suche läuft... %2 Treffer innerhalb %3 Dateien von insgesammt %4)</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="855"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="879"/>
         <source>Search aborted...</source>
         <translation>Suche abgebrochen...</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="857"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="881"/>
         <source>%1 (%2 hits in %3 items)</source>
         <translation>%1 (%2 Treffer in %3 Items)</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="859"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="883"/>
         <source>%1 (%2 matches spread across %3 files of %4 searched)</source>
         <translation>%1 (%2 Treffer innerhalb %3 Dateien von insgesammt %4)</translation>
     </message>
@@ -1161,7 +1163,7 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="465"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="283"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="227"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="228"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="262"/>
         <source>Run in Terminal</source>
         <translation>Ausführen in Terminal</translation>
@@ -1172,7 +1174,7 @@ Do you have sufficient rights?</source>
         <translation>Batch-Umbenennung</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="929"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="946"/>
         <source>Renaming is blocked: %n name conflict(s), see the entries marked red.</source>
         <translation>
             <numerusform>Umbenennen gesperrt: %n Namenskonflikt, siehe rot markierten Eintrag.</numerusform>
@@ -1180,25 +1182,25 @@ Do you have sufficient rights?</source>
         </translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1079"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1023"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="864"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1096"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1047"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="868"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="653"/>
         <source>View</source>
         <translation>Ansichtsmodus</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1100"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1044"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="889"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1117"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1068"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="893"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="676"/>
         <source>Sort by</source>
         <translation>Sortieren nach</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1160"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1104"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="985"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1177"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1128"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="989"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="734"/>
         <source>Open with</source>
         <translation>Öffnen mit</translation>
@@ -1206,23 +1208,23 @@ Do you have sufficient rights?</source>
     <message>
         <location filename="../mkBatchRename/src/mainwindow.cpp" line="461"/>
         <location filename="../mkFileSearch/src/mainwindow.cpp" line="279"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="223"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="224"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="258"/>
         <source>Run</source>
         <translation>Ausführen</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1280"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1224"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1105"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1297"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1248"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1109"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="859"/>
         <source>Open with %1</source>
         <translation>Öffnen mit %1</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1186"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1130"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1011"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1203"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1154"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1015"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="760"/>
         <source>Open with...</source>
         <translation>Öffnen mit...</translation>
@@ -1239,108 +1241,108 @@ Do you have sufficient rights?</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="78"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="79"/>
         <source>(filter terms)</source>
         <translation>(Filter-Begriffe)</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="261"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="262"/>
         <source>Paste</source>
         <translation>Einfügen</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="267"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="268"/>
         <source>Folder</source>
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="273"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="274"/>
         <source>Text File</source>
         <translation>Text Datei</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="303"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="304"/>
         <source>Show hidden</source>
         <translation>Versteckte anzeigen</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="309"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="310"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="325"/>
         <source>Refresh</source>
         <translation>Auffrischen</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="354"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="355"/>
         <source>Up</source>
         <translation>Nach oben</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="358"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="359"/>
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="362"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="363"/>
         <source>Forward</source>
         <translation>Vorwärts</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="366"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="367"/>
         <source>Previous sibling folder</source>
         <translation>Vorheriger Geschwister-Ordner</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="370"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="371"/>
         <source>Next sibling folder</source>
         <translation>Nächster Geschwister-Ordner</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="374"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="375"/>
         <source>To clipboard path</source>
         <translation>Zu Clipboard-Pfad</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="378"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="379"/>
         <source>Duplicate view</source>
         <translation>Fenster duplizieren</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="717"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="616"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="725"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="619"/>
         <source>Access denied</source>
         <translation>Zugriff verweigert</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="718"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="617"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="726"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="620"/>
         <source>You don&apos;t have the required permissions to access this folder:&lt;br&gt;&lt;br&gt;%1</source>
         <translation>Sie besitzen nicht die erforderlichen Rechte, um auf diesen Ordner zuzugreifen:&lt;br&gt;&lt;br&gt;%1</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="903"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="907"/>
         <source>Navigate</source>
         <translation>Navigieren</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="929"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="933"/>
         <source>New</source>
         <translation>Neu</translation>
     </message>
     <message>
-        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1183"/>
-        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1127"/>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1008"/>
+        <location filename="../mkBatchRename/src/mainwindow.cpp" line="1200"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="1151"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="1012"/>
         <location filename="../mkLauncher/src/mainwindow.cpp" line="757"/>
         <source>Other Application...</source>
         <translation>Andere Anwendung...</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2258"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2319"/>
         <source>New Folder</source>
         <translation>Neuer Ordner</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2310"/>
+        <location filename="../mkFolderWidget/src/mainwindow.cpp" line="2371"/>
         <source>New Text Document</source>
         <translation>Neue Text Datei</translation>
     </message>
@@ -1594,98 +1596,182 @@ Do you have sufficient rights?</source>
         <translation>Wird abgebrochen...</translation>
     </message>
     <message>
-        <location filename="../mkFileSearch/src/mainwindow.cpp"/>
+        <location filename="../mkFileSearch/src/mainwindow.cpp" line="731"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
 </context>
 <context>
+    <name>NumberShift</name>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="53"/>
+        <source>The name contains no number.</source>
+        <translation>Der Name enthält keine Zahl.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="59"/>
+        <source>&quot;%1&quot; is not a single or double number.</source>
+        <translation>„%1“ ist weder eine einzelne noch eine Doppelnummer.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="64"/>
+        <source>The number has too many digits.</source>
+        <translation>Die Zahl hat zu viele Stellen.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="141"/>
+        <source>The number would become negative.</source>
+        <translation>Die Nummer würde negativ.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="165"/>
+        <source>No write permission for this folder.</source>
+        <translation>Keine Schreibrechte für diesen Ordner.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="173"/>
+        <source>This file does not exist anymore.</source>
+        <translation>Diese Datei gibt es nicht mehr.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="175"/>
+        <source>Several files would get this name.</source>
+        <translation>Mehrere Dateien würden diesen Namen erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="177"/>
+        <source>A file with this name already exists.</source>
+        <translation>Eine Datei mit diesem Namen gibt es schon.</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="179"/>
+        <source>The name is too long.</source>
+        <translation>Der Name ist zu lang.</translation>
+    </message>
+</context>
+<context>
+    <name>NumberShiftDialog</name>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="192"/>
+        <source>Shift numbering</source>
+        <translation>Nummerierung verschieben</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="209"/>
+        <source>Old name:</source>
+        <translation>Alter Name:</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="210"/>
+        <source>New number:</source>
+        <translation>Neue Nummer:</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="211"/>
+        <source>New name:</source>
+        <translation>Neuer Name:</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="214"/>
+        <source>Rename</source>
+        <translation>Umbenennen</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="221"/>
+        <source>and %n more file(s)</source>
+        <translation>
+            <numerusform>und %n weitere Datei</numerusform>
+            <numerusform>und %n weitere Dateien</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="375"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="352"/>
         <source>mkFileTools Settings</source>
         <translation>mkFileTools-Einstellungen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="394"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="371"/>
         <source>Display</source>
         <translation>Anzeige</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="395"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="372"/>
         <source>Menus &amp; Mouse</source>
         <translation>Menüs &amp; Maus</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="396"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="373"/>
         <source>File Types</source>
         <translation>Dateitypen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="397"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="374"/>
         <source>Programs</source>
         <translation>Programme</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="398"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="375"/>
         <source>mkLauncher</source>
         <translation>mkLauncher</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="415"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="392"/>
         <source>Resets all options to their defaults. Nothing is saved until you click OK.</source>
         <translation>Setzt alle Optionen auf ihre Standardwerte zurück. Gespeichert wird erst mit OK.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="438"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="415"/>
         <source>Lines between the rows and columns of the details view.</source>
         <translation>Linien zwischen den Zeilen und Spalten der Detailansicht.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="440"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="417"/>
         <source>Names of files with execute permission are shown in red. Folders are not marked.</source>
         <translation>Namen von Dateien mit Ausführungsrecht werden rot dargestellt. Ordner werden nicht markiert.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="447"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="424"/>
         <source>Off: the extensions listed under &quot;File Types&quot; → &quot;Hidden extensions&quot; are not shown in the file lists.
 mkBatchRename always shows all extensions.</source>
         <translation>Aus: Die unter „Dateitypen“ → „Ausgeblendete Endungen“ aufgeführten Endungen werden in den Dateilisten nicht angezeigt.
 mkBatchRename zeigt immer alle Endungen an.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="453"/>
-        <location filename="../shared/src/settingsmanager.cpp" line="474"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="430"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="451"/>
         <source>Takes effect after a restart.</source>
         <translation>Wirkt nach einem Neustart.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="468"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="445"/>
         <source>Off: the menu opens as soon as the button is pressed.</source>
         <translation>Aus: Das Menü öffnet sich bereits beim Drücken der Taste.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="472"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="449"/>
         <source>Takes full effect after a restart.</source>
         <translation>Wirkt vollständig erst nach einem Neustart.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="490"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="467"/>
         <source>Separate the extensions with commas or spaces; a leading dot is optional.</source>
         <translation>Endungen durch Kommas oder Leerzeichen trennen; ein vorangestellter Punkt ist optional.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="491"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="468"/>
         <source>Extensions that are not shown in the file lists when &quot;Show all file extensions&quot; (page &quot;Display&quot;) is off.</source>
         <translation>Endungen, die in den Dateilisten nicht angezeigt werden, wenn „Alle Dateiendungen anzeigen“ (Seite „Anzeige“) aus ist.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="496"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="473"/>
         <source>mkFileSearch searches the content of files with these extensions only; other files are only found by their name.</source>
         <translation>mkFileSearch durchsucht nur den Inhalt von Dateien mit diesen Endungen; andere Dateien werden nur über ihren Namen gefunden.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="511"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="488"/>
         <source>Possible entries:
 .desktop ID: e.g. org.kde.dolphin.desktop
 Program name: e.g. dolphin
@@ -1696,7 +1782,7 @@ Programmname: z. B. dolphin
 Pfad: z. B. /usr/bin/dolphin</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="518"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="495"/>
         <source>Opens the folder of a file (&quot;Show in folder&quot;).
 Possible entries:
 mkFolderWidget: selects the file in mkFolderWidget, if it is installed
@@ -1709,170 +1795,170 @@ mkFolderWidget: markiert die Datei in mkFolderWidget, sofern installiert
 Alles andere: der Standard-Dateimanager des Systems</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="524"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="501"/>
         <source>Only used when mkBatchRename is not installed: renaming (F2) in mkFolderWidget then opens this program with the current folder.</source>
         <translation>Wird nur verwendet, wenn mkBatchRename nicht installiert ist: Umbenennen (F2) in mkFolderWidget öffnet dann dieses Programm mit dem aktuellen Ordner.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="527"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="504"/>
         <source>Opened with the current folder by Ctrl+Shift+F.</source>
         <translation>Wird mit Strg+Umschalt+F für den aktuellen Ordner geöffnet.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="529"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="506"/>
         <source>Compares two files when copying or moving runs into a file that already exists. Only used when &quot;Copy, move and delete with KDE (KIO)&quot; is off.
 Empty: no compare button.</source>
         <translation>Vergleicht zwei Dateien, wenn beim Kopieren oder Verschieben eine Datei bereits existiert. Wird nur verwendet, wenn „Kopieren, Verschieben und Löschen über KDE (KIO)“ aus ist.
 Leer: kein Vergleichen-Knopf.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="538"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="515"/>
         <source>On: KDE&apos;s dialogs, the progress is shown in the Plasma notifications.
 Off: mkTransactionHandler&apos;s own progress window and conflict dialog, which can open the compare tool.</source>
         <translation>An: Dialoge von KDE, der Fortschritt erscheint in den Plasma-Benachrichtigungen.
 Aus: Eigenes Fortschrittsfenster und eigener Konfliktdialog von mkTransactionHandler, der das Vergleichsprogramm öffnen kann.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="554"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="531"/>
         <source>Without results, the window shrinks to the input field and only grows when something is found.
 Off: the result list always stays visible.</source>
         <translation>Ohne Ergebnisse schrumpft das Fenster auf das Eingabefeld und wächst erst, wenn etwas gefunden wird.
 Aus: Die Ergebnisliste bleibt immer sichtbar.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="562"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="539"/>
         <source>Besides the installed applications, mkLauncher searches the files in these folders and all their subfolders.
 Double click a folder to edit it.</source>
         <translation>Neben den installierten Anwendungen durchsucht mkLauncher die Dateien in diesen Ordnern und allen Unterordnern.
 Doppelklick auf einen Ordner, um ihn zu bearbeiten.</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="436"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="413"/>
         <source>Alternating row colors</source>
         <translation>Abwechselnde Zeilenfarben</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="437"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="414"/>
         <source>Show grid</source>
         <translation>Gitterlinien anzeigen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="439"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="416"/>
         <source>Show executable files in red</source>
         <translation>Ausführbare Dateien rot anzeigen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="442"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="419"/>
         <source>File list:</source>
         <translation>Dateiliste:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="446"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="423"/>
         <source>Show all file extensions</source>
         <translation>Alle Dateiendungen anzeigen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="452"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="429"/>
         <source>Show hints in empty input fields</source>
         <translation>Hinweise in leeren Eingabefeldern anzeigen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="454"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="431"/>
         <source>Input fields:</source>
         <translation>Eingabefelder:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="467"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="444"/>
         <source>Open the context menu when the right mouse button is released</source>
         <translation>Kontextmenü beim Loslassen der rechten Maustaste öffnen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="469"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="446"/>
         <source>Context menu:</source>
         <translation>Kontextmenü:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="471"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="448"/>
         <source>Show icons</source>
         <translation>Symbole anzeigen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="473"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="450"/>
         <source>Show keyboard shortcuts</source>
         <translation>Tastenkürzel anzeigen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="493"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="470"/>
         <source>Hidden extensions:</source>
         <translation>Ausgeblendete Endungen:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="498"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="475"/>
         <source>Content search:</source>
         <translation>Inhaltssuche:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="528"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="505"/>
         <source>None</source>
         <translation>Keines</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="532"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="509"/>
         <source>File manager:</source>
         <translation>Dateimanager:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="533"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="510"/>
         <source>Rename tool:</source>
         <translation>Umbenennungsprogramm:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="534"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="511"/>
         <source>Search tool:</source>
         <translation>Suchprogramm:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="535"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="512"/>
         <source>Compare tool:</source>
         <translation>Vergleichsprogramm:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="537"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="514"/>
         <source>Copy, move and delete with KDE (KIO)</source>
         <translation>Kopieren, Verschieben und Löschen über KDE (KIO)</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="541"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="518"/>
         <source>File operations:</source>
         <translation>Dateioperationen:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="553"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="530"/>
         <source>Window shrinks to fit the results</source>
         <translation>Fenster schrumpft auf die Größe der Ergebnisse</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="557"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="534"/>
         <source>Window:</source>
         <translation>Fenster:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="566"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="543"/>
         <source>Add…</source>
         <translation>Hinzufügen…</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="567"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="544"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="583"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="560"/>
         <source>Search folders:</source>
         <translation>Suchordner:</translation>
     </message>
     <message>
-        <location filename="../shared/src/settingsmanager.cpp" line="591"/>
+        <location filename="../shared/src/settingsmanager.cpp" line="568"/>
         <source>Add Search Folder</source>
         <translation>Suchordner hinzufügen</translation>
     </message>

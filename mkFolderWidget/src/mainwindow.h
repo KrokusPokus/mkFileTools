@@ -63,6 +63,7 @@ private:
     KService::Ptr updateOpenActionText(const QStringList &pathList);
     void action_ListViewPasteFiles();
     void action_ListViewRenameFiles();
+    void action_ListViewShiftNumbers();
     void action_ListViewNewFolder();
     void action_ListViewNewTextFile();
     void action_ViewModeList();
