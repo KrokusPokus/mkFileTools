@@ -753,6 +753,13 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
     if (isNewDir && hasSrcStat) {
         ::chmod(dstPath.constData(), 0700 | inheritedSetGid);
     }
+    // The owner can always write: the copy of a read-only folder (e.g. from an ISO) could not be deleted or moved otherwise.
+    // Errors are ignored, not every file system supports this.
+    const auto setFinalPermissions = [&] {
+        if (isNewDir && hasSrcStat) {
+            ::chmod(dstPath.constData(), (srcStat.st_mode & 01777) | S_IWUSR | inheritedSetGid);
+        }
+    };
 
     QDir srcDir(src);
     const QFileInfoList entries = srcDir.entryInfoList(QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden | QDir::System);
@@ -761,7 +768,10 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
     bool anySkipped = false;
 
     for (const QFileInfo &entry : entries) {
-        if (!checkInterruption()) return FileOpResult::Cancelled;
+        if (!checkInterruption()) {
+            setFinalPermissions();
+            return FileOpResult::Cancelled;
+        }
 
         QDir dstDir(dst);
         QString childDst = dstDir.filePath(entry.fileName());
@@ -805,16 +815,17 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
             r = copyOrMoveFile(entry.filePath(), childDst, isCrossDevice, forceCopyOnly);
         }
 
-        if (r == FileOpResult::Cancelled) return FileOpResult::Cancelled;
+        if (r == FileOpResult::Cancelled) {
+            setFinalPermissions();
+            return FileOpResult::Cancelled;
+        }
         if (r == FileOpResult::Error)     anyErrors = true;
         if (r == FileOpResult::Skipped)   anySkipped = true;
     }
 
     // Permissions and times last: until now only the owner had access, and adding files changes the modification time.
-    // The owner can always write: the copy of a read-only folder (e.g. from an ISO) could not be deleted or moved otherwise.
-    // Errors are ignored, not every file system supports this.
+    setFinalPermissions();
     if (isNewDir && hasSrcStat) {
-        ::chmod(dstPath.constData(), (srcStat.st_mode & 01777) | S_IWUSR | inheritedSetGid);
         const struct timespec times[2] = { srcStat.st_atim, srcStat.st_mtim };
         ::utimensat(AT_FDCWD, dstPath.constData(), times, 0);
     }
