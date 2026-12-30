@@ -4,12 +4,12 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFormLayout>
-#include <QHash>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
+#include <QSet>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -31,10 +31,6 @@ qsizetype baseNameLength(const QString &name, bool isDir) {
         return name.length();
     }
     return lastDot;
-}
-
-bool hasLeadingZero(qint64 number, int width) {
-    return width > 1 && QString::number(number).length() < width;
 }
 } // namespace
 
@@ -69,10 +65,10 @@ NumberShift::Item NumberShift::parse(const File &file) {
     item.prefix = item.name.first(match.capturedStart());
     item.suffix = item.name.sliced(match.capturedEnd());
     item.first = numbers[0].toLongLong();
-    item.firstWidth = static_cast<int>(numbers[0].length());
+    item.width = static_cast<int>(numbers[0].length());
     if (numbers.size() == 2) {
         item.second = numbers[1].toLongLong();
-        item.secondWidth = static_cast<int>(numbers[1].length());
+        item.width = std::max(item.width, static_cast<int>(numbers[1].length()));
     }
     return item;
 }
@@ -82,38 +78,32 @@ NumberShift::NumberShift(const QList<File> &selectedFiles, const QList<File> &fo
         m_items.append(parse(file));
     }
 
-    QList<Item> folderItems;
-    QHash<QString, QSet<int>> paddedWidths; // text before the number -> lengths of numbers with leading zeros
-    for (const File &file : folderFiles) {
-        const Item item = parse(file);
-        if (!item.error.isEmpty()) continue;
-        if (hasLeadingZero(item.first, item.firstWidth)) paddedWidths[item.prefix].insert(item.firstWidth);
-        if (hasLeadingZero(item.second, item.secondWidth)) paddedWidths[item.prefix].insert(item.secondWidth);
-        folderItems.append(item);
+    const bool wholeSeries = (m_items.size() == 1 && m_items.first().error.isEmpty());
+    const Item start = m_items.value(0);
+    QSet<QString> selectedPaths;
+    for (const Item &item : std::as_const(m_items)) {
+        selectedPaths.insert(item.path);
     }
 
-    if (m_items.size() == 1 && m_items.first().error.isEmpty()) {
-        const Item start = m_items.first();
-        for (const Item &item : std::as_const(folderItems)) {
-            if (item.path != start.path && item.prefix == start.prefix && item.first >= start.first) {
-                m_items.append(item);
-            }
+    for (const File &file : folderFiles) {
+        Item item = parse(file);
+        if (!item.error.isEmpty() || selectedPaths.contains(item.path)) continue;
+        if (wholeSeries && file.isVisible && item.prefix == start.prefix) {
+            item.isShifted = (item.first >= start.first);
+            m_items.append(item);
+        } else {
+            int &width = m_untouchedWidths[item.prefix];
+            width = std::max(width, item.width);
         }
     }
+}
 
-    for (Item &item : m_items) {
-        item.paddedWidths = paddedWidths.value(item.prefix);
-    }
+int NumberShift::shiftedCount() const {
+    return static_cast<int>(std::count_if(m_items.begin(), m_items.end(), [](const Item &item) { return item.isShifted; }));
 }
 
 QString NumberShift::firstName() const {
     return m_items.isEmpty() ? QString() : m_items.first().name;
-}
-
-// Keeps the length of the number if it has leading zeros or other files of the series show that it would have them
-QString NumberShift::numberText(const Item &item, qint64 number, int width) {
-    const QString text = QString::number(number);
-    return item.paddedWidths.contains(width) ? text.rightJustified(width, '0') : text;
 }
 
 NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
@@ -122,7 +112,7 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
 
     auto fail = [&](const Item &item, const QString &newName, const QString &reason) {
         if (!result.error.isEmpty()) return; // the first problem is enough
-        if (count() == 1) {
+        if (m_items.size() == 1) {
             result.error = reason;
         } else if (newName.isEmpty()) {
             result.error = QStringLiteral("%1: %2").arg(item.name, reason);
@@ -132,33 +122,50 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
     };
 
     const qint64 delta = newNumber - firstNumber();
+    auto shifted = [delta](const Item &item, qint64 number) { return item.isShifted ? number + delta : number; };
+
+    // Digits needed by the highest number of each series
+    QHash<QString, int> widths = m_untouchedWidths;
+    for (const Item &item : m_items) {
+        if (!item.error.isEmpty()) continue;
+        const qint64 highest = std::max(shifted(item, item.first), item.second >= 0 ? shifted(item, item.second) : 0);
+        int &width = widths[item.prefix];
+        width = std::max(width, static_cast<int>(QString::number(highest).length()));
+    }
+
     QStringList newNames;
     for (const Item &item : m_items) {
         QString newName;
         if (!item.error.isEmpty()) {
             fail(item, QString(), item.error);
-        } else if (item.first + delta < 0 || (item.second >= 0 && item.second + delta < 0)) {
+        } else if (shifted(item, item.first) < 0 || (item.second >= 0 && shifted(item, item.second) < 0)) {
             fail(item, QString(), tr("The number would become negative."));
         } else {
-            newName = item.prefix + numberText(item, item.first + delta, item.firstWidth);
+            const int width = widths.value(item.prefix);
+            newName = item.prefix + QString::number(shifted(item, item.first)).rightJustified(width, '0');
             if (item.second >= 0) {
-                newName += '-' + numberText(item, item.second + delta, item.secondWidth);
+                newName += '-' + QString::number(shifted(item, item.second)).rightJustified(width, '0');
             }
             newName += item.suffix;
         }
         newNames.append(newName);
     }
     result.newName = newNames.first();
-    if (!result.error.isEmpty() || delta == 0) return result;
+    if (!result.error.isEmpty()) return result;
 
-    QSet<QString> sources;
+    QSet<QString> movingSources; // files that keep their name do not free it
     QHash<QString, int> targetUseCount;
     QStringList targets;
-    for (int i = 0; i < count(); ++i) {
-        sources.insert(m_items[i].path);
-        targets.append(QDir::cleanPath(QFileInfo(m_items[i].path).absolutePath() + '/' + newNames[i]));
+    for (int i = 0; i < m_items.size(); ++i) {
+        const Item &item = m_items[i];
+        targets.append(QDir::cleanPath(QFileInfo(item.path).absolutePath() + '/' + newNames[i]));
         targetUseCount[targets.last()]++;
+        if (newNames[i] != item.name) {
+            movingSources.insert(item.path);
+            if (!item.isShifted) result.unshiftedCount++;
+        }
     }
+    if (movingSources.isEmpty()) return result;
 
     const QFileInfo folder(QFileInfo(m_items.first().path).absolutePath());
     if (!folder.isWritable()) {
@@ -167,14 +174,15 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
     }
 
     QList<QPair<QString, QString>> renames;
-    for (int i = 0; i < count(); ++i) {
+    for (int i = 0; i < m_items.size(); ++i) {
         const Item &item = m_items[i];
+        if (newNames[i] == item.name) continue;
         if (!existsOnDisk(item.path)) {
             fail(item, QString(), tr("This file does not exist anymore."));
+        } else if (!movingSources.contains(targets[i]) && existsOnDisk(targets[i])) {
+            fail(item, newNames[i], tr("A file with this name already exists."));
         } else if (targetUseCount.value(targets[i]) > 1) {
             fail(item, newNames[i], tr("Several files would get this name."));
-        } else if (!sources.contains(targets[i]) && existsOnDisk(targets[i])) {
-            fail(item, newNames[i], tr("A file with this name already exists."));
         } else if (newNames[i].toUtf8().length() > kMaxFileNameBytes) {
             fail(item, newNames[i], tr("The name is too long."));
         }
@@ -201,6 +209,8 @@ NumberShiftDialog::NumberShiftDialog(const NumberShift &numberShift, QWidget *pa
     m_editNumber = new QLineEdit(this);
     m_editNumber->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[0-9]{0,%1}").arg(kMaxDigits)), this));
     m_labelNewName = createNameLabel(QString());
+    m_labelUnshifted = new QLabel(this);
+    m_labelUnshifted->hide();
     m_labelError = createNameLabel(QString());
     m_labelError->setWordWrap(true);
     m_labelError->hide();
@@ -217,9 +227,10 @@ NumberShiftDialog::NumberShiftDialog(const NumberShift &numberShift, QWidget *pa
 
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(form);
-    if (m_numberShift.count() > 1) {
-        layout->addWidget(new QLabel(tr("and %n more file(s)", nullptr, m_numberShift.count() - 1), this));
+    if (m_numberShift.shiftedCount() > 1) {
+        layout->addWidget(new QLabel(tr("and %n more file(s)", nullptr, m_numberShift.shiftedCount() - 1), this));
     }
+    layout->addWidget(m_labelUnshifted);
     layout->addWidget(m_labelError);
     layout->addStretch();
     layout->addWidget(m_buttonBox);
@@ -245,6 +256,8 @@ void NumberShiftDialog::updatePreview() {
 
     m_labelNewName->setText(result.newName.isEmpty() ? QStringLiteral("–") : result.newName);
     m_labelNewName->setStyleSheet(result.error.isEmpty() ? QString() : QStringLiteral("color: red;"));
+    m_labelUnshifted->setText(tr("%n preceding file(s) only get the new number of digits", nullptr, result.unshiftedCount));
+    m_labelUnshifted->setVisible(result.unshiftedCount > 0);
     m_labelError->setText(result.error);
     m_labelError->setVisible(!result.error.isEmpty());
     m_buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!m_renames.isEmpty());
