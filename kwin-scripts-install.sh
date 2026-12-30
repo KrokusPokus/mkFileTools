@@ -1,5 +1,5 @@
 #!/bin/bash
 
-kpackagetool6 --type KWin/Script --install ./kwin/mkFolderWidgetTiler
-kpackagetool6 --type KWin/Script --install ./kwin/mkNewWindowAutoPos
+kpackagetool6 --type KWin/Script --install ./kwin/mkfolderwidgettiler
+kpackagetool6 --type KWin/Script --install ./kwin/mknewwindowautopos
 exit

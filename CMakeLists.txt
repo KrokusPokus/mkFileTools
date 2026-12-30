@@ -50,8 +50,8 @@ add_subdirectory(mkTransactionHandler)
 
 # KWin scripts (enable them under System Settings > Window Management > KWin Scripts).
 # The folder name has to match the "Id" in metadata.json.
-install(DIRECTORY kwin/mkFolderWidgetTiler/ DESTINATION ${CMAKE_INSTALL_DATADIR}/kwin/scripts/mkfolderwidgettiler)
-install(DIRECTORY kwin/mkNewWindowAutoPos/  DESTINATION ${CMAKE_INSTALL_DATADIR}/kwin/scripts/mknewwindowautopos)
+install(DIRECTORY kwin/mkfolderwidgettiler/ DESTINATION ${CMAKE_INSTALL_DATADIR}/kwin/scripts/mkfolderwidgettiler)
+install(DIRECTORY kwin/mknewwindowautopos/  DESTINATION ${CMAKE_INSTALL_DATADIR}/kwin/scripts/mknewwindowautopos)
 
 # =====================================================================
 # CENTRAL TRANSLATION FOR THE WHOLE PROJECT

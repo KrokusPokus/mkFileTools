@@ -1,5 +1,5 @@
 #!/bin/bash
 
-kpackagetool6 --type KWin/Script --remove ./kwin/mkFolderWidgetTiler
-kpackagetool6 --type KWin/Script --remove ./kwin/mkNewWindowAutoPos
+kpackagetool6 --type KWin/Script --remove mkfolderwidgettiler
+kpackagetool6 --type KWin/Script --remove mknewwindowautopos
 exit
