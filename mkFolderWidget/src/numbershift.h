@@ -42,6 +42,9 @@ public:
     // Checks all files against the current state of the folder
     Result shiftTo(qint64 newNumber) const;
 
+    // Gaps in the existing numbering of the series of the first file: names of the files before and after each gap
+    QList<QPair<QString, QString>> gaps() const { return m_gaps; }
+
     int shiftedCount() const;
     QString firstName() const;
     bool hasFirstNumber() const { return !m_items.isEmpty() && m_items.first().error.isEmpty(); }
@@ -63,10 +66,12 @@ private:
     };
     static Item parse(const File &file);
     static bool isNumberedThrough(const QList<Item> &seriesItems);
+    static QList<QPair<QString, QString>> findGaps(QList<Item> seriesItems, bool numberedThrough);
     QString overlapText(qint64 newNumber, bool inSameChapter) const;
 
     QList<Item> m_items;
     QList<Item> m_precedingItems;           // files before the first one if the series is numbered through, also hidden ones
+    QList<QPair<QString, QString>> m_gaps;
     QHash<QString, int> m_untouchedWidths;  // series -> digits in its files that are not renamed
 };
 

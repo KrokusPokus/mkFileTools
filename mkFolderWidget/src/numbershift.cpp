@@ -14,10 +14,12 @@
 
 #include <algorithm>
 #include <map>
+#include <tuple>
 
 namespace {
 constexpr int kMaxDigits = 15;          // fits into qint64 with room for the shift
 constexpr int kMaxFileNameBytes = 255;
+constexpr int kMaxGapsShown = 3;
 
 bool existsOnDisk(const QString &path) {
     const QFileInfo info(path);
@@ -106,30 +108,58 @@ bool NumberShift::isNumberedThrough(const QList<Item> &seriesItems) {
     return true;
 }
 
+QList<QPair<QString, QString>> NumberShift::findGaps(QList<Item> seriesItems, bool numberedThrough) {
+    auto lowest = [](const Item &item) { return item.second >= 0 ? std::min(item.first, item.second) : item.first; };
+    std::sort(seriesItems.begin(), seriesItems.end(), [&](const Item &a, const Item &b) {
+        if (!numberedThrough && a.chapter != b.chapter) return a.chapter < b.chapter;
+        return std::make_tuple(lowest(a), a.name) < std::make_tuple(lowest(b), b.name);
+    });
+
+    QList<QPair<QString, QString>> gaps;
+    const Item *previous = nullptr; // the one with the highest number so far
+    for (const Item &item : std::as_const(seriesItems)) {
+        if (previous && !numberedThrough && item.chapter != previous->chapter) {
+            previous = nullptr; // the numbering starts again
+        }
+        if (previous && lowest(item) > std::max(previous->first, previous->second) + 1) {
+            gaps.append({previous->name, item.name});
+        }
+        if (!previous || std::max(item.first, item.second) >= std::max(previous->first, previous->second)) {
+            previous = &item;
+        }
+    }
+    return gaps;
+}
+
 NumberShift::NumberShift(const QList<File> &selectedFiles, const QList<File> &folderFiles) {
     for (const File &file : selectedFiles) {
         m_items.append(parse(file));
     }
 
-    const bool wholeSeries = (m_items.size() == 1 && m_items.first().error.isEmpty());
-    const Item start = m_items.value(0);
+    if (m_items.isEmpty()) return;
+
+    const Item start = m_items.first();
+    const bool hasSeries = start.error.isEmpty();
+    const bool wholeSeries = (hasSeries && m_items.size() == 1);
     QSet<QString> selectedPaths;
     for (const Item &item : std::as_const(m_items)) {
         selectedPaths.insert(item.path);
     }
 
     QList<Item> seriesItems; // all of the series, also hidden ones
-    if (wholeSeries) {
-        seriesItems.append(start);
+    for (const Item &item : std::as_const(m_items)) {
+        if (hasSeries && item.error.isEmpty() && item.series == start.series) {
+            seriesItems.append(item);
+        }
     }
     for (const File &file : folderFiles) {
         const Item item = parse(file);
         if (!item.error.isEmpty() || selectedPaths.contains(item.path)) continue;
-        const bool isInSeries = (wholeSeries && item.series == start.series);
+        const bool isInSeries = (hasSeries && item.series == start.series);
         if (isInSeries) {
             seriesItems.append(item);
         }
-        if (isInSeries && file.isVisible) {
+        if (wholeSeries && isInSeries && file.isVisible) {
             m_items.append(item);
         } else {
             int &width = m_untouchedWidths[item.series];
@@ -137,8 +167,10 @@ NumberShift::NumberShift(const QList<File> &selectedFiles, const QList<File> &fo
         }
     }
 
+    const bool numberedThrough = isNumberedThrough(seriesItems);
+    m_gaps = findGaps(seriesItems, numberedThrough);
+
     if (wholeSeries) {
-        const bool numberedThrough = isNumberedThrough(seriesItems);
         for (Item &item : m_items) {
             item.isShifted = (item.first >= start.first && (numberedThrough || item.chapter == start.chapter));
         }
@@ -313,6 +345,19 @@ NumberShiftDialog::NumberShiftDialog(const NumberShift &numberShift, QWidget *pa
         layout->addWidget(new QLabel(tr("and %n more file(s)", nullptr, m_numberShift.shiftedCount() - 1), this));
     }
     layout->addWidget(m_labelUnshifted);
+    const QList<QPair<QString, QString>> gaps = m_numberShift.gaps();
+    if (!gaps.isEmpty()) {
+        QStringList lines;
+        for (const auto &[before, after] : gaps.first(std::min<qsizetype>(gaps.size(), kMaxGapsShown))) {
+            lines.append(tr("Discontinuity: %1 jumps to %2").arg(before, after));
+        }
+        if (gaps.size() > kMaxGapsShown) {
+            lines.append(tr("and %n more discontinuities", nullptr, static_cast<int>(gaps.size() - kMaxGapsShown)));
+        }
+        auto *labelGaps = createNameLabel(lines.join('\n'));
+        labelGaps->setObjectName(QStringLiteral("labelGaps"));
+        layout->addWidget(labelGaps);
+    }
     layout->addWidget(m_labelWarning);
     layout->addWidget(m_labelError);
     layout->addStretch();
