@@ -142,6 +142,13 @@ NumberShift::NumberShift(const QList<File> &selectedFiles, const QList<File> &fo
         for (Item &item : m_items) {
             item.isShifted = (item.first >= start.first && (numberedThrough || item.chapter == start.chapter));
         }
+        if (numberedThrough) {
+            for (const Item &item : std::as_const(seriesItems)) {
+                if (item.first < start.first) {
+                    m_precedingItems.append(item);
+                }
+            }
+        }
     }
 }
 
@@ -151,6 +158,23 @@ int NumberShift::shiftedCount() const {
 
 QString NumberShift::firstName() const {
     return m_items.isEmpty() ? QString() : m_items.first().name;
+}
+
+// The names of different chapters do not collide, so the same number could be used twice without any error
+QString NumberShift::overlapWarning(qint64 newNumber) const {
+    if (newNumber >= firstNumber()) return QString();
+
+    const Item *higher = nullptr;
+    for (const Item &item : m_precedingItems) {
+        const qint64 last = std::max(item.first, item.second);
+        if (newNumber == item.first || newNumber == item.second) {
+            return tr("Attention: \"%2\" already has the number %1.").arg(newNumber).arg(item.name);
+        }
+        if (last > newNumber && !higher) {
+            higher = &item;
+        }
+    }
+    return higher ? tr("Attention: \"%1\" already has a higher number.").arg(higher->name) : QString();
 }
 
 NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
@@ -237,6 +261,7 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
         renames.append({item.path, targets[i]});
     }
     result.renames = renames; // only if all files can be renamed
+    result.warning = overlapWarning(newNumber);
     return result;
 }
 
@@ -258,6 +283,9 @@ NumberShiftDialog::NumberShiftDialog(const NumberShift &numberShift, QWidget *pa
     m_labelNewName = createNameLabel(QString());
     m_labelUnshifted = new QLabel(this);
     m_labelUnshifted->hide();
+    m_labelWarning = createNameLabel(QString());
+    m_labelWarning->setWordWrap(true);
+    m_labelWarning->hide();
     m_labelError = createNameLabel(QString());
     m_labelError->setWordWrap(true);
     m_labelError->hide();
@@ -278,6 +306,7 @@ NumberShiftDialog::NumberShiftDialog(const NumberShift &numberShift, QWidget *pa
         layout->addWidget(new QLabel(tr("and %n more file(s)", nullptr, m_numberShift.shiftedCount() - 1), this));
     }
     layout->addWidget(m_labelUnshifted);
+    layout->addWidget(m_labelWarning);
     layout->addWidget(m_labelError);
     layout->addStretch();
     layout->addWidget(m_buttonBox);
@@ -305,6 +334,8 @@ void NumberShiftDialog::updatePreview() {
     m_labelNewName->setStyleSheet(result.error.isEmpty() ? QString() : QStringLiteral("color: red;"));
     m_labelUnshifted->setText(tr("%n more file(s) only get the same notation", nullptr, result.unshiftedCount));
     m_labelUnshifted->setVisible(result.unshiftedCount > 0);
+    m_labelWarning->setText(result.warning);
+    m_labelWarning->setVisible(!result.warning.isEmpty());
     m_labelError->setText(result.error);
     m_labelError->setVisible(!result.error.isEmpty());
     m_buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!m_renames.isEmpty());
