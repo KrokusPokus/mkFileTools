@@ -1,5 +1,6 @@
 #include "filepropertiesdialog.h"
 #include "helpers.h"    // needed for Helpers::formatAdaptiveSize()
+#include "linkoverlay.h"
 
 #include <QFileIconProvider>
 #include <QDateTime>
@@ -291,12 +292,15 @@ void FilePropertiesDialog::setupUi(const QFileInfo &fileInfo) {
 
     m_iconLabel = new QLabel();
     QFileIconProvider provider;
-    QIcon icon = provider.icon(fileInfo);
+    QIcon icon = provider.icon(LinkOverlay::iconSource(fileInfo));
     QPixmap pix = icon.pixmap(QSize(48, 48));
 
     QPixmap thumb = Helpers::generateThumbnail(fileInfo);
     if (!thumb.isNull()) {
         pix = thumb;
+    }
+    if (fileInfo.isSymbolicLink()) {
+        pix = LinkOverlay::addToThumbnail(pix);
     }
 
     m_iconLabel->setPixmap(pix);

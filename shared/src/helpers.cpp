@@ -1,4 +1,5 @@
 #include "helpers.h"
+#include "linkoverlay.h"
 
 #include <QBuffer>
 #include <QClipboard>
@@ -1349,13 +1350,16 @@ namespace Helpers {
             QString size = formatAdaptiveSize(fileInfo.size());
             QString lastModified = fileInfo.lastModified().toString("yyyy-MM-dd  HH:mm:ss");
 
-            QIcon icon = QFileIconProvider().icon(fileInfo);
+            QIcon icon = QFileIconProvider().icon(LinkOverlay::iconSource(fileInfo));
             QPixmap pix = icon.pixmap(QSize(48, 48));
             if (!hasIconExt(fileInfo)) {
                 QPixmap thumb = generateThumbnail(fileInfo);
                 if (!thumb.isNull()) {
                     pix = thumb;
                 }
+            }
+            if (fileInfo.isSymbolicLink()) {
+                pix = LinkOverlay::addToThumbnail(pix);
             }
 
             QByteArray ba;

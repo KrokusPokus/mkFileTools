@@ -75,7 +75,9 @@ QIcon addToIcon(const QIcon &icon) {
 QPixmap addToThumbnail(const QPixmap &thumbnail) {
     static const QImage arrow = loadArrow(QStringLiteral(":/shared/link-overlay-9.png"));
     QPixmap result = thumbnail;
-    const QRect rect = visibleRect(thumbnail.toImage());
+    const qreal scale = thumbnail.devicePixelRatio();
+    const QRect pixels = visibleRect(thumbnail.toImage());
+    const QRect rect = QRectF(pixels.x() / scale, pixels.y() / scale, pixels.width() / scale, pixels.height() / scale).toRect();
     QPainter painter(&result);
     drawArrow(&painter, rect, arrow);
     return result;
