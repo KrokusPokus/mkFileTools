@@ -41,7 +41,9 @@
 #include <KPropertiesDialog>
 #include <KService>
 #include <QDBusConnection>
+#include <QDBusError>
 #include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
 
 namespace {
 
@@ -828,6 +830,27 @@ namespace Helpers {
         startWithSharedMemory(programName, jsonData, appDir, parent);
     }
 
+    // Lets the file manager of the desktop show a file in its folder. org.freedesktop.FileManager1 is the interface for
+    // that of all file managers (Dolphin, Nautilus, Nemo, ...). Without one the folder is opened with its default program.
+    // Not with dbus-send: it splits the list of files at every comma.
+    void showInFileManager(const QString &path) {
+        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.FileManager1"),
+                                                           QStringLiteral("/org/freedesktop/FileManager1"),
+                                                           QStringLiteral("org.freedesktop.FileManager1"),
+                                                           QStringLiteral("ShowItems"));
+        call << QStringList{ QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded) } << QString();
+
+        auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), qApp);
+        QObject::connect(watcher, &QDBusPendingCallWatcher::finished, qApp, [path](QDBusPendingCallWatcher *self) {
+            self->deleteLater();
+            // No answer in time does not mean that the call failed, the file manager may just be slow to start
+            if (self->isError() && self->error().type() != QDBusError::NoReply && self->error().type() != QDBusError::Timeout) {
+                const QFileInfo fileInfo(path);
+                openWithSystemDefault(QUrl::fromLocalFile(fileInfo.isDir() ? path : fileInfo.absolutePath()));
+            }
+        });
+    }
+
     void browseToFile(const QString &path, const QString &fileManager) {
         if (path.isEmpty()) return;
 
@@ -859,15 +882,7 @@ namespace Helpers {
             return;
         }
 
-        QProcess::startDetached("dbus-send", {
-            "--session",
-            "--print-reply",
-            "--dest=org.freedesktop.FileManager1",
-            "/org/freedesktop/FileManager1",
-            "org.freedesktop.FileManager1.ShowItems",
-            "array:string:" + QUrl::fromLocalFile(path).toString(),
-                                "string:\"\""
-        });
+        showInFileManager(path);
     }
 
     QPixmap generateThumbnail(const QFileInfo &fileInfo) {

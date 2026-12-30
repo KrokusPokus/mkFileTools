@@ -38,6 +38,7 @@ namespace Helpers {
     DesktopEntry getDesktopEntryById(const QString &id);
     DesktopEntry getDesktopEntry(const QFileInfo &fileInfo);
     bool openWithSystemDefault(const QUrl &url);
+    void showInFileManager(const QString &path);
     void openFileListWithHandler(const QString &handler, const QStringList &fileList);
     void launchDesktopFile(const DesktopEntry &info, const QStringList &fileList = {});
     QString desktopEntryTarget(const DesktopEntry &entry);
