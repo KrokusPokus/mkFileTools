@@ -595,7 +595,8 @@ void MainWindow::reloadDirectory() {
     }
 }
 
-void MainWindow::browseFolder(QString directoryPath, const QString &focusPath, bool isHistoryNavigation) {
+// Returns false if the folder is not readable, the current folder stays then
+bool MainWindow::browseFolder(QString directoryPath, const QString &focusPath, bool isHistoryNavigation) {
     m_BenchmarkTimer.start();
 
     // Handle non-existing paths: go to the nearest existing parent folder.
@@ -623,14 +624,14 @@ void MainWindow::browseFolder(QString directoryPath, const QString &focusPath, b
             browseFolder(QDir::homePath(), QString(), isHistoryNavigation);
         }
 
-        return;
+        return false;
     }
 
     // Save history
     if (!isHistoryNavigation && !m_currentDirectory.isEmpty() && m_currentDirectory != directoryPath) {
-        m_backHistory.append(m_currentDirectory);   // Push the old folder onto the back stack
+        m_backHistory.append(currentHistoryEntry());   // Push the old folder onto the back stack
 
-        m_forwardHistory.clear();                   // As soon as the user navigates somewhere manually, the forward history is cleared
+        m_forwardHistory.clear();                      // As soon as the user navigates somewhere manually, the forward history is cleared
     }
 
     bool isSameDirectory = (directoryPath == m_currentDirectory);
@@ -826,6 +827,7 @@ void MainWindow::browseFolder(QString directoryPath, const QString &focusPath, b
     }
 
     m_timerUpdateIcons->start(20);
+    return true;
 }
 
 void MainWindow::updateColumns() {
@@ -2440,32 +2442,40 @@ void MainWindow::navigateUp() {
     }
 }
 
-void MainWindow::navigateBack() {
-    if (m_backHistory.isEmpty()) return;
-
-    // Take the last path from the history and remove it
-    QString targetPath = m_backHistory.takeLast();
-
-    // Push the current path onto the forward history
-    if (!m_currentDirectory.isEmpty()) {
-        m_forwardHistory.append(m_currentDirectory);
+// The current folder and its focused item. Must be called before the filter is reset or another folder is loaded.
+MainWindow::HistoryEntry MainWindow::currentHistoryEntry() const {
+    HistoryEntry entry{m_currentDirectory, QString()};
+    if (auto *activeView = qobject_cast<QAbstractItemView*>(m_viewStack->currentWidget())) {
+        const QModelIndex proxyIndex = activeView->currentIndex();
+        if (proxyIndex.isValid()) {
+            entry.focusPath = m_abstractModel->filePath(m_proxyModel->mapToSource(proxyIndex));
+        }
     }
+    return entry;
+}
 
-    browseFolder(targetPath, QString(), true);
+void MainWindow::navigateBack() {
+    navigateHistory(m_backHistory, m_forwardHistory);
 }
 
 void MainWindow::navigateForward() {
-    if (m_forwardHistory.isEmpty()) return;
+    navigateHistory(m_forwardHistory, m_backHistory);
+}
 
-    // Take the last path from the forward history
-    QString targetPath = m_forwardHistory.takeLast();
+// Goes to the last entry of 'from' and puts the current folder into 'to'
+void MainWindow::navigateHistory(QList<HistoryEntry> &from, QList<HistoryEntry> &to) {
+    if (from.isEmpty()) return;
 
-    // Put the current path back into the normal history
-    if (!m_currentDirectory.isEmpty()) {
-        m_backHistory.append(m_currentDirectory);
+    const HistoryEntry target = from.takeLast();
+    const HistoryEntry previous = currentHistoryEntry();
+
+    // If the folder is gone, browseFolder() goes to a parent folder, where the remembered item does not exist
+    const QString focusPath = QDir(target.directory).exists() ? target.focusPath : QString();
+
+    // An unreadable folder is dropped from the history, the other direction stays as it is
+    if (browseFolder(target.directory, focusPath, true) && !previous.directory.isEmpty()) {
+        to.append(previous);
     }
-
-    browseFolder(targetPath, QString(), true);
 }
 
 void MainWindow::navigateSiblingNext() {

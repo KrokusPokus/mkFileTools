@@ -76,7 +76,7 @@ private:
     void action_SortDescending();
     void action_toggleShowHidden();
 
-    void browseFolder(QString directoryPath, const QString &focusPath = QString(), bool isHistoryNavigation = false);
+    bool browseFolder(QString directoryPath, const QString &focusPath = QString(), bool isHistoryNavigation = false);
     void duplicateInstance();
     void launchNewInstance(const QString &directoryPath, const QString &focusPath = QString());
     void navigateBack();
@@ -161,8 +161,14 @@ private:
     QByteArray m_currentClipboardToken;
     QString m_privateTokenName = "application/x-mkfolderwidget-token";
     SettingsManager m_settings;
-    QStringList m_backHistory;
-    QStringList m_forwardHistory;
+    struct HistoryEntry {
+        QString directory;
+        QString focusPath;  // item that had the focus when the folder was left
+    };
+    HistoryEntry currentHistoryEntry() const;
+    void navigateHistory(QList<HistoryEntry> &from, QList<HistoryEntry> &to);
+    QList<HistoryEntry> m_backHistory;
+    QList<HistoryEntry> m_forwardHistory;
     bool m_isEditingFile = false;
     bool m_refreshPendingWhileEditing = false;
 
