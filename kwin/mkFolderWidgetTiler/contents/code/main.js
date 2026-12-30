@@ -12,6 +12,10 @@ var staggerIndex = 0;
 // Our dictionary: Key = desktop ID, Value = array of windows
 var managedWindowsPerDesktop = {};
 
+// Window that is currently being moved/resized with the mouse (null if there is none).
+// The layout leaves it alone, only its slot is kept free.
+var draggedWindow = null;
+
 function loadConfig() {
 	WINDOW_CLASS = readConfig("WindowClass", "mkFolderWidget").toString();
 	MAX_WINDOWS = readConfig("MaxStack", 4);
@@ -38,7 +42,13 @@ function layoutManagedWindows(desktopKey) {
 
 	if (managedWindows.length === 0) return;
 
-	var area = workspace.clientArea(KWin.MaximizeArea, managedWindows[0]);
+	// The dragged window may be on its way to another screen, so prefer one that stays in place
+	var reference = managedWindows[0];
+	if (reference === draggedWindow && managedWindows.length > 1) {
+		reference = managedWindows[1];
+	}
+
+	var area = workspace.clientArea(KWin.MaximizeArea, reference);
 	var xPos = area.x + area.width - COLUMN_WIDTH;
 
 	var count = managedWindows.length;
@@ -48,12 +58,14 @@ function layoutManagedWindows(desktopKey) {
 		var windowBottom = area.y + Math.round(((j + 1) * area.height) / count);
 		var windowHeight = windowBottom - currentY;
 
-		managedWindows[j].frameGeometry = {
-			x: xPos,
-			y: currentY,
-			width: COLUMN_WIDTH,
-			height: windowHeight
-		};
+		if (managedWindows[j] !== draggedWindow) {
+			managedWindows[j].frameGeometry = {
+				x: xPos,
+				y: currentY,
+				width: COLUMN_WIDTH,
+				height: windowHeight
+			};
+		}
 
 		currentY += windowHeight;
 	}
@@ -135,37 +147,36 @@ workspace.windowAdded.connect(function(w) {
 		handleDesktopChange(w);
 	});
 
+	// Signals that get triggered while this window is being dragged/resized
+	var wasResized = false;
+	w.interactiveMoveResizeStarted.connect(function() {
+		draggedWindow = w;
+	});
+
+	w.interactiveMoveResizeStepped.connect(function(geometry) {
+		draggedWindow = w;
+		if (w.resize) {
+			handleResizeStep(w, geometry);
+		} else {
+			handleMoveStep(w, geometry, false);
+		}
+		wasResized = w.resize;
+	});
+
 	// Signal that gets triggered when this window is being released after dragging/resize
 	w.interactiveMoveResizeFinished.connect(function() {
-		var area = workspace.clientArea(KWin.MaximizeArea, w);
-		var targetXR   = area.x + area.width;
-		var managed = isAlreadyManaged(w);
-		var dKey = getDesktopKey(w);	// The window may have been moved to another desktop since it was opened
-
-		// Case A: Window's right border touches screen edge
-		if (Math.abs(w.x + w.width - targetXR) <= 4) {
-			// Cleanup
-			if (!managedWindowsPerDesktop[dKey]) {
-				managedWindowsPerDesktop[dKey] = [];
-			}
-
-			// If unmanaged and there's enough space OR if already managed, handle its placement
-			if ((!managed && managedWindowsPerDesktop[dKey].length < MAX_WINDOWS) || managed) {
-				if (managed && w.width != COLUMN_WIDTH) {
-					// already managed window has been resized in width -> adjust COLUMN_WIDTH for all windows
-					if (w.width > COLUMN_WIDTH_MIN) {
-						COLUMN_WIDTH = w.width;
-					} else {
-						COLUMN_WIDTH = COLUMN_WIDTH_MIN;
-					}
-				}
-				insertWindowByY(w, dKey);
-				layoutManagedWindows(dKey);
-			}
+		if (wasResized) {
+			handleResizeFinished(w);
+		} else {
+			// Same rules as during the drag, so the result is what was shown
+			handleMoveStep(w, w.frameGeometry, true);
 		}
-		// Case B: Window currently managed, but right border does not touch screen edge anymore -> probably been dragged out of tiling zone -> release
-		else if (managed) {
-			releaseWindow(w);
+		wasResized = false;
+		draggedWindow = null;
+
+		// The dragged window takes its exact place now (position and column width)
+		if (isAlreadyManaged(w)) {
+			layoutManagedWindows(getDesktopKey(w));
 		}
 	});
 
@@ -223,6 +234,8 @@ workspace.windowAdded.connect(function(w) {
 
 // Window closed event. Remove from internal list and update remaining tiled windows's position.
 workspace.windowRemoved.connect(function(w) {
+	if (w === draggedWindow) draggedWindow = null;
+
 	for (var dKey in managedWindowsPerDesktop) {
 		var arr = managedWindowsPerDesktop[dKey];
 		var index = arr.indexOf(w);
@@ -237,6 +250,9 @@ workspace.windowRemoved.connect(function(w) {
 
 // Handle movement of windows between desktops
 function handleDesktopChange(w) {
+	// A free window that is dragged to another desktop stays free, it is only tiled when it reaches the screen edge
+	if (w === draggedWindow && !isAlreadyManaged(w)) return;
+
 	// Remove from previous desktop's tiling list and update positions
 	for (var oldKey in managedWindowsPerDesktop) {
 		var arr = managedWindowsPerDesktop[oldKey];
@@ -299,41 +315,117 @@ function isAlreadyManaged(w) {
 	return false;
 }
 
-// Helper: Adds a window to our list based on its y-position.
-function insertWindowByY(w, dKey) {
-	var arr = managedWindowsPerDesktop[dKey];
-	if (!arr) return;
+// Helper: Slot (0 = top) in a column with "count" windows for a window with this vertical position
+function slotForY(y, height, area, count) {
+	// Exception: If the window is at the top edge of the screen, assume it's supposed to go into the top slot
+	if (y <= area.y) return 0;
 
-	// If window is already being managed (when reordering via mouse drag), temporarily remove from list
-	var currentIndex = arr.indexOf(w);
-	if (currentIndex !== -1) {
-		arr.splice(currentIndex, 1);
+	var slot = Math.floor((y + height / 2 - area.y) * count / area.height);
+	return Math.max(0, Math.min(count - 1, slot));
+}
+
+// Helper: Is there another screen directly to the right of the window's screen?
+function hasScreenToTheRight(w) {
+	var own = w.output.geometry;
+	return workspace.screens.some(function(screen) {
+		var other = screen.geometry;
+		return Math.abs(other.x - (own.x + own.width)) <= 1
+			&& other.y < own.y + own.height && other.y + other.height > own.y;
+	});
+}
+
+// Helper: Shall a free window that is being moved go into the column? Its right border has to touch the screen edge,
+// beyond the edge counts too. If there is another screen behind the edge, the window may just be passing: then only
+// a window that is released exactly at the edge counts.
+function reachesColumn(w, geometry, area, released) {
+	var distance = geometry.x + geometry.width - (area.x + area.width);
+	if (hasScreenToTheRight(w)) {
+		return released && Math.abs(distance) <= 4;
 	}
+	return distance >= -4;
+}
 
-	// Calculate vertical center of window
-	var wCenterY = w.y + (w.height / 2);
+// Window is being moved: insert it into the column, change its slot or release it. The other windows follow at once.
+function handleMoveStep(w, geometry, released) {
+	var area = workspace.clientArea(KWin.MaximizeArea, w);
+	var dKey = getDesktopKey(w);
 
-	var insertIndex = 0;
-	if (w.y == 0) {
-		// Exception: If the window is dragged to the top edge of the screen, assume it's supposed to go into the top slot
-	} else {
-		// Find best place to insert
-		insertIndex = arr.length; // Default insertion point: at the bottom
+	if (isAlreadyManaged(w)) {
+		// Released after it has been dragged away by one column width. It keeps its size.
+		if (geometry.x + geometry.width <= area.x + area.width - COLUMN_WIDTH) {
+			releaseWindow(w);
+			return;
+		}
 
-		for (var i = 0; i < arr.length; i++) {
-			var target = arr[i];
-			var targetCenterY = target.y + (target.height / 2);
+		var arr = managedWindowsPerDesktop[dKey];
+		var index = arr ? arr.indexOf(w) : -1;
+		if (index === -1) return;
 
-			// If center point of new window has smaller y-coordinate than reference window, insert before that one
-			if (wCenterY < targetCenterY) {
-				insertIndex = i;
-				break;
-			}
+		var slot = slotForY(geometry.y, geometry.height, area, arr.length);
+		if (slot !== index) {
+			arr.splice(index, 1);
+			arr.splice(slot, 0, w);
+			layoutManagedWindows(dKey);
+		}
+	} else if (reachesColumn(w, geometry, area, released)) {
+		if (!managedWindowsPerDesktop[dKey]) {
+			managedWindowsPerDesktop[dKey] = [];
+		}
+		var column = managedWindowsPerDesktop[dKey];
+		if (column.length >= MAX_WINDOWS) return;
+
+		// Only the height is adjusted now, the width follows when the mouse button is released.
+		// KWin keeps the grabbed spot of the window (relative to its size) below the cursor.
+		var count = column.length + 1;
+		var newHeight = Math.round(area.height / count);
+		var grabbed = (workspace.cursorPos.y - geometry.y) / geometry.height;
+		var newY = workspace.cursorPos.y - Math.max(0, Math.min(1, grabbed)) * newHeight;
+
+		column.splice(slotForY(newY, newHeight, area, count), 0, w);
+		w.frameGeometry = {
+			x: geometry.x,
+			y: newY,
+			width: geometry.width,
+			height: newHeight
+		};
+		layoutManagedWindows(dKey);
+	}
+}
+
+// Window is being resized: if the left border of a managed window is dragged, the whole column follows
+function handleResizeStep(w, geometry) {
+	if (!isAlreadyManaged(w)) return;
+
+	var area = workspace.clientArea(KWin.MaximizeArea, w);
+	if (Math.abs(geometry.x + geometry.width - (area.x + area.width)) > 4) return;
+
+	var newWidth = Math.max(COLUMN_WIDTH_MIN, geometry.width);
+	if (newWidth !== COLUMN_WIDTH) {
+		COLUMN_WIDTH = newWidth;
+		layoutManagedWindows(getDesktopKey(w));
+	}
+}
+
+function handleResizeFinished(w) {
+	var area = workspace.clientArea(KWin.MaximizeArea, w);
+	var dKey = getDesktopKey(w);
+	var touchesEdge = Math.abs(w.x + w.width - (area.x + area.width)) <= 4;
+
+	if (isAlreadyManaged(w)) {
+		if (touchesEdge) {
+			COLUMN_WIDTH = Math.max(COLUMN_WIDTH_MIN, w.width);
+		} else {
+			releaseWindow(w);
+		}
+	} else if (touchesEdge) {
+		if (!managedWindowsPerDesktop[dKey]) {
+			managedWindowsPerDesktop[dKey] = [];
+		}
+		var arr = managedWindowsPerDesktop[dKey];
+		if (arr.length < MAX_WINDOWS) {
+			arr.splice(slotForY(w.y, w.height, area, arr.length + 1), 0, w);
 		}
 	}
-
-	// Insert at that postion
-	arr.splice(insertIndex, 0, w);
 }
 
 // Helper: Retrieve desktop name as string
