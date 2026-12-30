@@ -35,7 +35,7 @@ public:
     struct Result {
         QString newName;                            // of the first file, empty if there is none
         QString error;                              // why renaming is not possible, empty if it is
-        QString warning;                            // the numbers would overlap, renaming is possible nevertheless
+        QString warning;                            // number already used in the same chapter, renaming is possible nevertheless
         QList<QPair<QString, QString>> renames;     // old path -> new path, empty if there is an error
         int unshiftedCount = 0;                     // files that only get the same notation
     };
@@ -63,7 +63,7 @@ private:
     };
     static Item parse(const File &file);
     static bool isNumberedThrough(const QList<Item> &seriesItems);
-    QString overlapWarning(qint64 newNumber) const;
+    QString overlapText(qint64 newNumber, bool inSameChapter) const;
 
     QList<Item> m_items;
     QList<Item> m_precedingItems;           // files before the first one if the series is numbered through, also hidden ones

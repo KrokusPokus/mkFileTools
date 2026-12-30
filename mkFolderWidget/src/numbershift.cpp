@@ -160,21 +160,22 @@ QString NumberShift::firstName() const {
     return m_items.isEmpty() ? QString() : m_items.first().name;
 }
 
-// The names of different chapters do not collide, so the same number could be used twice without any error
-QString NumberShift::overlapWarning(qint64 newNumber) const {
+// Describes the preceding file whose number is not lower than the new one, empty if there is none.
+// The names of different chapters do not collide, so this would not be noticed otherwise.
+QString NumberShift::overlapText(qint64 newNumber, bool inSameChapter) const {
     if (newNumber >= firstNumber()) return QString();
 
     const Item *higher = nullptr;
     for (const Item &item : m_precedingItems) {
-        const qint64 last = std::max(item.first, item.second);
+        if ((item.chapter == m_items.first().chapter) != inSameChapter) continue;
         if (newNumber == item.first || newNumber == item.second) {
-            return tr("Attention: \"%2\" already has the number %1.").arg(newNumber).arg(item.name);
+            return tr("\"%2\" already has the number %1.").arg(newNumber).arg(item.name);
         }
-        if (last > newNumber && !higher) {
+        if (std::max(item.first, item.second) > newNumber && !higher) {
             higher = &item;
         }
     }
-    return higher ? tr("Attention: \"%1\" already has a higher number.").arg(higher->name) : QString();
+    return higher ? tr("\"%1\" already has a higher number.").arg(higher->name) : QString();
 }
 
 NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
@@ -238,6 +239,9 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
     }
     if (movingSources.isEmpty()) return result;
 
+    result.error = overlapText(newNumber, false);
+    if (!result.error.isEmpty()) return result;
+
     const QFileInfo folder(QFileInfo(m_items.first().path).absolutePath());
     if (!folder.isWritable()) {
         result.error = tr("No write permission for this folder.");
@@ -261,7 +265,10 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
         renames.append({item.path, targets[i]});
     }
     result.renames = renames; // only if all files can be renamed
-    result.warning = overlapWarning(newNumber);
+    const QString overlap = overlapText(newNumber, true); // may be intended: 056a, 056b
+    if (!overlap.isEmpty()) {
+        result.warning = tr("Attention: %1").arg(overlap);
+    }
     return result;
 }
 
