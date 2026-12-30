@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/shared">
+        <file>link-overlay-7.png</file>
+        <file>link-overlay-9.png</file>
+    </qresource>
+</RCC>

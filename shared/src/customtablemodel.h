@@ -262,7 +262,8 @@ private:
     void updatePathsAfterRename(const QHash<QString, QString> &renamedPaths);
     void applyRenamedFileInfo(int row, const QString &newName, const QString &newPath);
     QPixmap generateDummyThumb(const QString &dummyName) const;
-    static QIcon symlinkIcon();
+    QIcon generalIcon(const CustomFileInfo &file) const;
+    QIcon generalThumbnail(const CustomFileInfo &file) const;
     CustomFileInfo createCustomFileInfo(const QFileInfo &fileInfo, int anchorPathLength = 0) const;
 
     std::vector<CustomFileInfo> m_files;

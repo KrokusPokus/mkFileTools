@@ -1,5 +1,6 @@
 #include "customtablemodel.h"
 #include "helpers.h"
+#include "linkoverlay.h"
 
 #include <QApplication>
 #include <QDirIterator>
@@ -113,56 +114,15 @@ QVariant CustomTableModel::data(const QModelIndex &index, int role) const {
                 return itThumb.value().thumbnail; // Returns the finished 96x96 image
             }
 
-            if (file.isDir) {
-                auto it = m_thumbnailCache.find("//dir//");
-                if (it == m_thumbnailCache.end()) {
-                    it = m_thumbnailCache.insert("//dir//", generateDummyThumb("//dir//"));
-                }
-                return it.value();
-            } else {
-                int lastDot = file.name.lastIndexOf('.');
-                QString suffix = (lastDot > 0) ? file.name.sliced(lastDot + 1).toLower() : "";
-
-                auto it = m_thumbnailCache.find(suffix);
-                if (it == m_thumbnailCache.end()) {
-                    it = m_thumbnailCache.insert(suffix, generateDummyThumb("any_filename." + suffix));
-                }
-                return it.value();
-            }
+            return generalThumbnail(file);
         }
         else {
-            // Symlinks take precedence over file/folder and over individual icons:
-            // a fixed icon, created once and stored in the general cache.
-            if (file.isSymbolicLink) {
-                auto it = m_iconCache.find("//symlink//");
-                if (it == m_iconCache.end()) {
-                    it = m_iconCache.insert("//symlink//", symlinkIcon());
-                }
-                return it.value();
-            }
-
             auto itPath = m_individualIconCache.find(absolutePath);
             if (itPath != m_individualIconCache.end()) {
                 return itPath.value().icon;
             }
 
-            if (file.isDir) {
-                auto it = m_iconCache.find("//dir//");
-                if (it == m_iconCache.end()) {
-                    it = m_iconCache.insert("//dir//", m_iconProvider.icon(QFileIconProvider::Folder));
-                }
-                return it.value();
-            } else {
-                int lastDot = file.name.lastIndexOf('.');
-                QString suffix = (lastDot > 0) ? file.name.sliced(lastDot + 1).toLower() : "";
-
-                auto it = m_iconCache.find(suffix);
-                if (it == m_iconCache.end()) {
-                    QFileInfo dummyInfo("any_filename." + suffix);
-                    it = m_iconCache.insert(suffix, m_iconProvider.icon(dummyInfo));
-                }
-                return it.value();
-            }
+            return generalIcon(file);
         }
     }
     else if (role == Qt::TextAlignmentRole) {
@@ -440,15 +400,38 @@ QString CustomTableModel::filePath(const QModelIndex &index) const {
     return m_files[row].filePath;
 }
 
-// Fixed icon for symlinks (files and folders alike).
-// The only place where the icon source is defined.
-QIcon CustomTableModel::symlinkIcon() {
-    // PROVISIONAL: theme emblem (Linux), fallback to the Qt style icon.
-    QIcon icon = QIcon::fromTheme("emblem-symbolic-link");
-    if (icon.isNull()) {
-        icon = QApplication::style()->standardIcon(QStyle::SP_FileLinkIcon);
+namespace {
+// Key of the general icon or thumbnail in the caches
+QString fileTypeKey(const CustomFileInfo &file) {
+    if (file.isDir) return QStringLiteral("//dir//");
+    const int lastDot = file.name.lastIndexOf('.');
+    return lastDot > 0 ? file.name.sliced(lastDot + 1).toLower() : QString();
+}
+} // namespace
+
+// Icon by file type, used until the individual icon has been loaded (if there is one at all)
+QIcon CustomTableModel::generalIcon(const CustomFileInfo &file) const {
+    const QString type = fileTypeKey(file);
+    const QString key = file.isSymbolicLink ? "//link//" + type : type;
+    auto it = m_iconCache.find(key);
+    if (it == m_iconCache.end()) {
+        const QIcon icon = file.isDir ? m_iconProvider.icon(QFileIconProvider::Folder)
+                                      : m_iconProvider.icon(QFileInfo("any_filename." + type));
+        it = m_iconCache.insert(key, file.isSymbolicLink ? LinkOverlay::addToIcon(icon) : icon);
     }
-    return icon;
+    return it.value();
+}
+
+// The same for thumbnails
+QIcon CustomTableModel::generalThumbnail(const CustomFileInfo &file) const {
+    const QString type = fileTypeKey(file);
+    const QString key = file.isSymbolicLink ? "//link//" + type : type;
+    auto it = m_thumbnailCache.find(key);
+    if (it == m_thumbnailCache.end()) {
+        const QPixmap thumbnail = generateDummyThumb(file.isDir ? type : "any_filename." + type);
+        it = m_thumbnailCache.insert(key, file.isSymbolicLink ? LinkOverlay::addToThumbnail(thumbnail) : thumbnail);
+    }
+    return it.value();
 }
 
 bool CustomTableModel::isPathIconUpToDate(const QString &path, const QDateTime &currentDate) const {
@@ -461,7 +444,8 @@ bool CustomTableModel::isPathIconUpToDate(const QString &path, const QDateTime &
 }
 
 void CustomTableModel::addPathIcon(const QString &path, const QIcon &icon, const QDateTime &lastModified, int row) {
-    m_individualIconCache.insert(path, {icon, lastModified});
+    const bool isLink = QFileInfo(path).isSymbolicLink();
+    m_individualIconCache.insert(path, {isLink ? LinkOverlay::addToIcon(icon) : icon, lastModified});
 
     // Immediately notify the view that exactly THIS row (column 0) has to be repainted
     QModelIndex idx = createIndex(row, 0);
@@ -478,7 +462,8 @@ bool CustomTableModel::isThumbnailUpToDate(const QString &path, const QDateTime 
 }
 
 void CustomTableModel::addPathThumbnail(const QString &path, const QPixmap &thumb, const QDateTime &lastModified, int row) {
-    m_individualThumbnailCache.insert(path, {thumb, lastModified});
+    const bool isLink = QFileInfo(path).isSymbolicLink();
+    m_individualThumbnailCache.insert(path, {isLink ? LinkOverlay::addToThumbnail(thumb) : thumb, lastModified});
 
     int targetRow = row;
 

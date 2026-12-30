@@ -15,6 +15,8 @@ target_sources(shared PRIVATE
     src/customtableview.h src/customtableview.cpp
     src/customlistview.h src/customlistview.cpp
     src/settingsmanager.h src/settingsmanager.cpp
+    src/linkoverlay.h src/linkoverlay.cpp
+    res/shared.qrc
 
 )
 

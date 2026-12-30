@@ -2,6 +2,7 @@
 #include "customitemdelegates.h"
 #include "customproxystyle.h"
 #include "filepropertiesdialog.h"
+#include "linkoverlay.h"
 #include "stylesheets.h"
 
 #include <QActionGroup>
@@ -1323,11 +1324,6 @@ void MainWindow::onTimedUpdateIcons() {
             }
         }
         else {
-            // Symlinks get a fixed icon directly from the model's general cache
-            if (fileInfo.isSymbolicLink()) {
-                continue;
-            }
-
             // Check whether the icon exists in the cache AND is still up to date
             if (m_abstractModel->isPathIconUpToDate(fullPath, fileInfo.lastModified())) {
                 continue;
@@ -1342,11 +1338,12 @@ void MainWindow::onTimedUpdateIcons() {
             // 5. Determine whether an individual icon is needed
 
             const bool needsTrueIcon = fileInfo.isDir() ||
+                                       fileInfo.isSymbolicLink() || // its name may have another suffix than the target
                                        fileInfo.isExecutable() ||
                                        fullPath.endsWith(".desktop", Qt::CaseInsensitive);
 
             if (needsTrueIcon) {
-                QIcon trueIcon = m_iconProvider.icon(fileInfo);
+                QIcon trueIcon = m_iconProvider.icon(LinkOverlay::iconSource(fileInfo));
 
                 // addPathIcon stores it in the cache AND triggers the repaint of the row
                 // IMPORTANT: We pass sourceIndex.row() so that the model
@@ -1606,7 +1603,7 @@ void MainWindow::selectAllItems() {
 }
 
 QPixmap MainWindow::generateThumbnailIcon(const QFileInfo &fileInfo) {
-    QIcon trueIcon = m_iconProvider.icon(fileInfo);
+    QIcon trueIcon = m_iconProvider.icon(LinkOverlay::iconSource(fileInfo));
     QPixmap icon48 = trueIcon.pixmap(48, 48);
     QPixmap canvas(96, 96);
     canvas.fill(Qt::transparent);
