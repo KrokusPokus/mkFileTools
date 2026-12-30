@@ -1,4 +1,5 @@
 #include "conflictdialog.h"
+#include "linkoverlay.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -206,11 +207,14 @@ QString ConflictDialog::getTypeString(const QFileInfo &fileInfo) {
 }
 
     QPixmap ConflictDialog::generateIconOrThumbnail(const QFileInfo &fileInfo) {
-        QPixmap pix = m_iconProvider.icon(fileInfo).pixmap(48, 48);
+        QPixmap pix = m_iconProvider.icon(LinkOverlay::iconSource(fileInfo)).pixmap(48, 48);
+        auto markLink = [&fileInfo](const QPixmap &pixmap) {
+            return fileInfo.isSymbolicLink() ? LinkOverlay::addToThumbnail(pixmap) : pixmap;
+        };
 
         QString ext = fileInfo.suffix().toLower();
         if (ext == "cur" || ext == "ico" || ext == "icns") {
-            return pix;
+            return markLink(pix);
         }
 
         // 2. Cache the supported formats statically (created only once on the very first call)
@@ -241,5 +245,5 @@ QString ConflictDialog::getTypeString(const QFileInfo &fileInfo) {
             }
         }
 
-        return pix;
+        return markLink(pix);
     }
