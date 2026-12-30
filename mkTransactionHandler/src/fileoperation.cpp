@@ -810,10 +810,11 @@ FileOpResult FileOperation::copyOrMoveDir(const QString &src, const QString &dst
         if (r == FileOpResult::Skipped)   anySkipped = true;
     }
 
-    // Permissions and times last: the folder may be read-only, and adding files changes its modification time.
+    // Permissions and times last: until now only the owner had access, and adding files changes the modification time.
+    // The owner can always write: the copy of a read-only folder (e.g. from an ISO) could not be deleted or moved otherwise.
     // Errors are ignored, not every file system supports this.
     if (isNewDir && hasSrcStat) {
-        ::chmod(dstPath.constData(), (srcStat.st_mode & 01777) | inheritedSetGid);
+        ::chmod(dstPath.constData(), (srcStat.st_mode & 01777) | S_IWUSR | inheritedSetGid);
         const struct timespec times[2] = { srcStat.st_atim, srcStat.st_mtim };
         ::utimensat(AT_FDCWD, dstPath.constData(), times, 0);
     }
