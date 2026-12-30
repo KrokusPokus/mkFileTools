@@ -1604,47 +1604,47 @@ Do you have sufficient rights?</source>
 <context>
     <name>NumberShift</name>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="49"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="53"/>
         <source>The name contains no number.</source>
         <translation>Der Name enthält keine Zahl.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="55"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="64"/>
         <source>&quot;%1&quot; is not a single or double number.</source>
         <translation>„%1“ ist weder eine einzelne noch eine Doppelnummer.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="60"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="69"/>
         <source>The number has too many digits.</source>
         <translation>Die Zahl hat zu viele Stellen.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="142"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="189"/>
         <source>The number would become negative.</source>
         <translation>Die Nummer würde negativ.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="172"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="219"/>
         <source>No write permission for this folder.</source>
         <translation>Keine Schreibrechte für diesen Ordner.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="181"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="228"/>
         <source>This file does not exist anymore.</source>
         <translation>Diese Datei gibt es nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="183"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="232"/>
         <source>Several files would get this name.</source>
         <translation>Mehrere Dateien würden diesen Namen erhalten.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="185"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="230"/>
         <source>A file with this name already exists.</source>
         <translation>Eine Datei mit diesem Namen gibt es schon.</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="187"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="234"/>
         <source>The name is too long.</source>
         <translation>Der Name ist zu lang.</translation>
     </message>
@@ -1652,32 +1652,32 @@ Do you have sufficient rights?</source>
 <context>
     <name>NumberShiftDialog</name>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="200"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="247"/>
         <source>Shift numbering</source>
         <translation>Nummerierung verschieben</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="219"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="266"/>
         <source>Old name:</source>
         <translation>Alter Name:</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="220"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="267"/>
         <source>New number:</source>
         <translation>Neue Nummer:</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="221"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="268"/>
         <source>New name:</source>
         <translation>Neuer Name:</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="224"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="271"/>
         <source>Rename</source>
         <translation>Umbenennen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="231"/>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="278"/>
         <source>and %n more file(s)</source>
         <translation>
             <numerusform>und %n weitere Datei</numerusform>
@@ -1685,11 +1685,11 @@ Do you have sufficient rights?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mkFolderWidget/src/numbershift.cpp" line="259"/>
-        <source>%n preceding file(s) only get the new number of digits</source>
+        <location filename="../mkFolderWidget/src/numbershift.cpp" line="306"/>
+        <source>%n more file(s) only get the same notation</source>
         <translation>
-            <numerusform>%n Datei davor erhält nur die neue Stellenzahl</numerusform>
-            <numerusform>%n Dateien davor erhalten nur die neue Stellenzahl</numerusform>
+            <numerusform>%n weitere Datei wird nur in der Schreibweise angeglichen</numerusform>
+            <numerusform>%n weitere Dateien werden nur in der Schreibweise angeglichen</numerusform>
         </translation>
     </message>
 </context>

@@ -1337,7 +1337,7 @@ void MainWindow::action_ListViewRenameFiles() {
 }
 
 // Shifts the numbering of the selected files. If only one is selected, all following files of its series are shifted, too,
-// and the ones before get the same number of digits.
+// and all others of the series get the same notation.
 void MainWindow::action_ListViewShiftNumbers() {
     QList<NumberShift::File> selectedFiles;
     QList<NumberShift::File> folderFiles;

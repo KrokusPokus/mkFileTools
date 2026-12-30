@@ -13,6 +13,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <map>
 
 namespace {
 constexpr int kMaxDigits = 15;          // fits into qint64 with room for the shift
@@ -39,7 +40,10 @@ NumberShift::Item NumberShift::parse(const File &file) {
     item.path = file.path;
     item.name = QFileInfo(file.path).fileName();
 
-    static const QRegularExpression groupRegex(QStringLiteral("[0-9]+(?:-[0-9]+)*"));
+    // The letters in front of the first number may be repeated in front of the others (p021-p022)
+    static const QRegularExpression groupRegex(QStringLiteral("(\\p{L}*)[0-9]+(?:-\\1?[0-9]+)*"));
+    static const QRegularExpression numberRegex(QStringLiteral("[0-9]+"));
+    static const QRegularExpression chapterRegex(QStringLiteral("[0-9]+(?:\\.[0-9]+)*")); // also 10.5
     QRegularExpressionMatch match;
     auto it = groupRegex.globalMatch(item.name.first(baseNameLength(item.name, file.isDir)));
     while (it.hasNext()) {
@@ -50,9 +54,14 @@ NumberShift::Item NumberShift::parse(const File &file) {
         return item;
     }
 
-    const QStringList numbers = match.captured().split('-');
+    const qsizetype numberStart = match.capturedEnd(1);
+    const QString group = item.name.sliced(numberStart, match.capturedEnd() - numberStart);
+    QStringList numbers;
+    for (const QRegularExpressionMatch &number : numberRegex.globalMatch(group)) {
+        numbers.append(number.captured());
+    }
     if (numbers.size() > 2) {
-        item.error = tr("\"%1\" is not a single or double number.").arg(match.captured());
+        item.error = tr("\"%1\" is not a single or double number.").arg(group);
         return item;
     }
     for (const QString &number : numbers) {
@@ -62,7 +71,11 @@ NumberShift::Item NumberShift::parse(const File &file) {
         }
     }
 
-    item.prefix = item.name.first(match.capturedStart());
+    item.prefix = item.name.first(numberStart);
+    item.series = QString(item.prefix).replace(chapterRegex, QStringLiteral("0"));
+    for (const QRegularExpressionMatch &number : numberRegex.globalMatch(item.prefix)) {
+        item.chapter.append(number.captured().toDouble());
+    }
     item.suffix = item.name.sliced(match.capturedEnd());
     item.first = numbers[0].toLongLong();
     item.width = static_cast<int>(numbers[0].length());
@@ -71,6 +84,26 @@ NumberShift::Item NumberShift::parse(const File &file) {
         item.width = std::max(item.width, static_cast<int>(numbers[1].length()));
     }
     return item;
+}
+
+// True if each chapter continues the numbering of the previous one, false if the numbering starts again
+bool NumberShift::isNumberedThrough(const QList<Item> &seriesItems) {
+    struct Range { qint64 lowest; qint64 highest; };
+    std::map<QList<double>, Range> chapters;
+    for (const Item &item : seriesItems) {
+        const qint64 highest = std::max(item.first, item.second);
+        Range &range = chapters.try_emplace(item.chapter, Range{item.first, highest}).first->second;
+        range.lowest = std::min(range.lowest, item.first);
+        range.highest = std::max(range.highest, highest);
+    }
+
+    const Range *previous = nullptr;
+    for (const auto &[chapter, range] : chapters) {
+        // The last page of a chapter may have the same number as the first one of the next (056a, 056b)
+        if (previous && (range.lowest < previous->highest || range.lowest == previous->lowest)) return false;
+        previous = &range;
+    }
+    return true;
 }
 
 NumberShift::NumberShift(const QList<File> &selectedFiles, const QList<File> &folderFiles) {
@@ -85,15 +118,29 @@ NumberShift::NumberShift(const QList<File> &selectedFiles, const QList<File> &fo
         selectedPaths.insert(item.path);
     }
 
+    QList<Item> seriesItems; // all of the series, also hidden ones
+    if (wholeSeries) {
+        seriesItems.append(start);
+    }
     for (const File &file : folderFiles) {
-        Item item = parse(file);
+        const Item item = parse(file);
         if (!item.error.isEmpty() || selectedPaths.contains(item.path)) continue;
-        if (wholeSeries && file.isVisible && item.prefix == start.prefix) {
-            item.isShifted = (item.first >= start.first);
+        const bool isInSeries = (wholeSeries && item.series == start.series);
+        if (isInSeries) {
+            seriesItems.append(item);
+        }
+        if (isInSeries && file.isVisible) {
             m_items.append(item);
         } else {
-            int &width = m_untouchedWidths[item.prefix];
+            int &width = m_untouchedWidths[item.series];
             width = std::max(width, item.width);
+        }
+    }
+
+    if (wholeSeries) {
+        const bool numberedThrough = isNumberedThrough(seriesItems);
+        for (Item &item : m_items) {
+            item.isShifted = (item.first >= start.first && (numberedThrough || item.chapter == start.chapter));
         }
     }
 }
@@ -129,7 +176,7 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
     for (const Item &item : m_items) {
         if (!item.error.isEmpty()) continue;
         const qint64 highest = std::max(shifted(item, item.first), item.second >= 0 ? shifted(item, item.second) : 0);
-        int &width = widths[item.prefix];
+        int &width = widths[item.series];
         width = std::max(width, static_cast<int>(QString::number(highest).length()));
     }
 
@@ -141,7 +188,7 @@ NumberShift::Result NumberShift::shiftTo(qint64 newNumber) const {
         } else if (shifted(item, item.first) < 0 || (item.second >= 0 && shifted(item, item.second) < 0)) {
             fail(item, QString(), tr("The number would become negative."));
         } else {
-            const int width = widths.value(item.prefix);
+            const int width = widths.value(item.series);
             newName = item.prefix + QString::number(shifted(item, item.first)).rightJustified(width, '0');
             if (item.second >= 0) {
                 newName += '-' + QString::number(shifted(item, item.second)).rightJustified(width, '0');
@@ -256,7 +303,7 @@ void NumberShiftDialog::updatePreview() {
 
     m_labelNewName->setText(result.newName.isEmpty() ? QStringLiteral("–") : result.newName);
     m_labelNewName->setStyleSheet(result.error.isEmpty() ? QString() : QStringLiteral("color: red;"));
-    m_labelUnshifted->setText(tr("%n preceding file(s) only get the new number of digits", nullptr, result.unshiftedCount));
+    m_labelUnshifted->setText(tr("%n more file(s) only get the same notation", nullptr, result.unshiftedCount));
     m_labelUnshifted->setVisible(result.unshiftedCount > 0);
     m_labelError->setText(result.error);
     m_labelError->setVisible(!result.error.isEmpty());

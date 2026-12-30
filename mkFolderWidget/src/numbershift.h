@@ -13,8 +13,10 @@ class QLabel;
 class QLineEdit;
 
 // Shifts the numbering of files, e.g. "v01p021-022a.jpg" -> "v01p024-025a.jpg".
-// Only the last group of digits in the name is changed. Two numbers joined by "-" are one group (double page).
-// All numbers of a series (files with the same text before the number) get as many digits as the highest one needs.
+// Only the last group of digits in the name is changed. Two numbers joined by "-" are one group (double page),
+// "p021-p022" is one, too, and becomes "p021-022".
+// Files belong to the same series if the text before the number only differs in its digits (c001_p, c002_p, ...), these
+// digits are the chapter. All numbers of a series get as many digits as the highest one needs.
 class NumberShift {
     Q_DECLARE_TR_FUNCTIONS(NumberShift)
 
@@ -26,14 +28,15 @@ public:
     };
 
     // Files to rename: the given ones. If it is only one, the visible rest of its series, too: files with the same or a
-    // higher number are shifted, the ones before only get the same number of digits. The first file stays the first one.
+    // higher number are shifted, all others only get the same notation. If the numbering starts again in each chapter,
+    // only files of the same chapter are shifted. The first file stays the first one.
     NumberShift(const QList<File> &selectedFiles, const QList<File> &folderFiles);
 
     struct Result {
         QString newName;                            // of the first file, empty if there is none
         QString error;                              // why renaming is not possible, empty if it is
         QList<QPair<QString, QString>> renames;     // old path -> new path, empty if there is an error
-        int unshiftedCount = 0;                     // files that only get another number of digits
+        int unshiftedCount = 0;                     // files that only get the same notation
     };
     // Checks all files against the current state of the folder
     Result shiftTo(qint64 newNumber) const;
@@ -48,6 +51,8 @@ private:
         QString path;
         QString name;
         QString prefix;     // text before the number
+        QString series;     // prefix with placeholders for its digits
+        QList<double> chapter; // numbers in the prefix
         QString suffix;     // text after the number, including the extension
         qint64 first = 0;
         qint64 second = -1; // of a double page
@@ -56,9 +61,10 @@ private:
         QString error;      // no usable number
     };
     static Item parse(const File &file);
+    static bool isNumberedThrough(const QList<Item> &seriesItems);
 
     QList<Item> m_items;
-    QHash<QString, int> m_untouchedWidths;  // text before the number -> digits in files of the series that are not renamed
+    QHash<QString, int> m_untouchedWidths;  // series -> digits in its files that are not renamed
 };
 
 class NumberShiftDialog : public QDialog {
