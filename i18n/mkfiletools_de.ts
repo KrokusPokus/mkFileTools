@@ -290,29 +290,34 @@
     </message>
 </context>
 <context>
-    <name>DevicesPanel</name>
+    <name>PlacesPanel</name>
     <message>
-        <location filename="../mkFolderWidget/src/devicespanel.cpp" line="147"/>
+        <location filename="../mkFolderWidget/src/placespanel.cpp" line="147"/>
         <source>%1 free of %2 (%3% used)</source>
         <translation>%1 frei von %2 (%3% belegt)</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/devicespanel.cpp" line="202"/>
+        <location filename="../mkFolderWidget/src/placespanel.cpp" line="202"/>
         <source>Devices</source>
         <translation>Geräte</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/devicespanel.cpp" line="311"/>
+        <location filename="../mkFolderWidget/src/placespanel.cpp" line="70"/>
+        <source>Places</source>
+        <translation>Orte</translation>
+    </message>
+    <message>
+        <location filename="../mkFolderWidget/src/placespanel.cpp" line="311"/>
         <source>Open</source>
         <translation>Öffnen</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/devicespanel.cpp" line="312"/>
+        <location filename="../mkFolderWidget/src/placespanel.cpp" line="312"/>
         <source>Open in new window</source>
         <translation>In neuem Fenster öffnen</translation>
     </message>
     <message>
-        <location filename="../mkFolderWidget/src/devicespanel.cpp" line="317"/>
+        <location filename="../mkFolderWidget/src/placespanel.cpp" line="317"/>
         <source>Mount</source>
         <translation>Einhängen</translation>
     </message>

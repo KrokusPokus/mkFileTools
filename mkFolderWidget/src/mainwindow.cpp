@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "customitemdelegates.h"
 #include "customproxystyle.h"
-#include "devicespanel.h"
+#include "placespanel.h"
 #include "filepropertiesdialog.h"
 #include "linkoverlay.h"
 #include "numbershift.h"
@@ -736,8 +736,8 @@ bool MainWindow::browseFolder(QString directoryPath, const QString &focusPath, b
 
     m_currentDirectory = directoryPath;
     m_currentMountPoint = QStorageInfo(m_currentDirectory).rootPath();
-    if (m_devicesPanel) {
-        m_devicesPanel->setCurrentPath(m_currentDirectory);
+    if (m_placesPanel) {
+        m_placesPanel->setCurrentPath(m_currentDirectory);
     }
     m_ignoreNextWatcherSignal = false;
 
@@ -1814,30 +1814,30 @@ void MainWindow::action_toggleShowHidden() {
 
 void MainWindow::action_toggleSidePanel() {
     // Created on first use, to keep the startup fast
-    if (!m_devicesPanel) {
-        m_devicesPanel = new DevicesPanel(m_settings);
-        m_devicesPanel->setCurrentPath(m_currentDirectory);
+    if (!m_placesPanel) {
+        m_placesPanel = new PlacesPanel(m_settings);
+        m_placesPanel->setCurrentPath(m_currentDirectory);
 
         auto *sidePanelLayout = new QVBoxLayout(m_sidePanel);
         sidePanelLayout->setContentsMargins(0, 0, 0, 0);
-        sidePanelLayout->addWidget(m_devicesPanel);
+        sidePanelLayout->addWidget(m_placesPanel);
 
-        connect(m_devicesPanel, &DevicesPanel::openRequested, this, [this](const QString &path) {
-            if (browseFolder(path) && m_devicesPanel->hasFocus()) {
+        connect(m_placesPanel, &PlacesPanel::openRequested, this, [this](const QString &path) {
+            if (browseFolder(path) && m_placesPanel->hasFocus()) {
                 m_viewStack->currentWidget()->setFocus();
             }
         });
-        connect(m_devicesPanel, &DevicesPanel::closeRequested, this, &MainWindow::action_toggleSidePanel);
-        connect(m_devicesPanel, &DevicesPanel::openInNewWindowRequested, this, [this](const QString &path) {
+        connect(m_placesPanel, &PlacesPanel::closeRequested, this, &MainWindow::action_toggleSidePanel);
+        connect(m_placesPanel, &PlacesPanel::openInNewWindowRequested, this, [this](const QString &path) {
             launchNewInstance(path);
         });
-        connect(m_devicesPanel, &DevicesPanel::leaveDeviceRequested, this, [this]() {
+        connect(m_placesPanel, &PlacesPanel::leaveDeviceRequested, this, [this]() {
             browseFolder(QDir::homePath());
         });
     }
 
     if (!m_sidePanel->isHidden()) {
-        if (m_devicesPanel->hasFocus()) {
+        if (m_placesPanel->hasFocus()) {
             m_viewStack->currentWidget()->setFocus();
         }
         m_sidePanel->hide();

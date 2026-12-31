@@ -1,4 +1,4 @@
-#include "devicespanel.h"
+#include "placespanel.h"
 
 #include <QAbstractItemDelegate>
 #include <QAction>
@@ -34,7 +34,7 @@ constexpr int kFreeSpaceInterval = 60 * 1000;
 // Heading of the section an item belongs to
 constexpr int kSectionRole = Qt::UserRole;
 
-QString mountPoint(const QModelIndex &index) {
+QString localPath(const QModelIndex &index) {
     return index.data(KFilePlacesModel::UrlRole).toUrl().toLocalFile();
 }
 
@@ -58,14 +58,17 @@ QRect actionRect(const QRect &itemRect) {
                  kActionIconSize, kActionIconSize);
 }
 
-class DevicesFilterModel : public QSortFilterProxyModel
+class PlacesFilterModel : public QSortFilterProxyModel
 {
 public:
     using QSortFilterProxyModel::QSortFilterProxyModel;
 
     QVariant data(const QModelIndex &index, int role) const override {
-        // Only one section for now, removable devices are not separated from the others
-        if (role == kSectionRole) return DevicesPanel::tr("Devices");
+        if (role == kSectionRole) {
+            // Removable devices are not separated from the others
+            const auto *places = static_cast<const KFilePlacesModel *>(sourceModel());
+            return places->isDevice(mapToSource(index)) ? PlacesPanel::tr("Devices") : PlacesPanel::tr("Places");
+        }
         return QSortFilterProxyModel::data(index, role);
     }
 
@@ -75,17 +78,20 @@ protected:
         const QModelIndex index = places->index(sourceRow, 0, sourceParent);
         const KFilePlacesModel::GroupType group = places->groupType(index);
 
-        return places->isDevice(index)
-            && (group == KFilePlacesModel::DevicesType || group == KFilePlacesModel::RemovableDevicesType)
-            && !places->isHidden(index)     // hidden by the user in Dolphin
-            && places->deviceForIndex(index).is<Solid::StorageAccess>();
+        if (places->isHidden(index)) return false;      // hidden by the user in Dolphin
+
+        if (places->isDevice(index)) {
+            return (group == KFilePlacesModel::DevicesType || group == KFilePlacesModel::RemovableDevicesType)
+                && places->deviceForIndex(index).is<Solid::StorageAccess>();
+        }
+        return group == KFilePlacesModel::PlacesType && places->url(index).isLocalFile();
     }
 };
 
-class DeviceDelegate : public QAbstractItemDelegate
+class PlaceDelegate : public QAbstractItemDelegate
 {
 public:
-    explicit DeviceDelegate(DevicesPanel *panel) : QAbstractItemDelegate(panel), m_panel(panel) {}
+    explicit PlaceDelegate(PlacesPanel *panel) : QAbstractItemDelegate(panel), m_panel(panel) {}
 
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override {
         return QSize(0, qMax(kIconSize, option.fontMetrics.height() + kBarHeight) + 2 * kMargin + m_panel->headerHeight(index));
@@ -125,7 +131,7 @@ public:
             textRect.setRight(actionRect(rect).left() - kMargin);
         }
 
-        const DevicesPanel::FreeSpace space = m_panel->freeSpace(index);
+        const PlacesPanel::FreeSpace space = m_panel->freeSpace(index);
         if (space.size > 0) {
             // Center text and bar together
             const int textHeight = option.fontMetrics.height();
@@ -165,7 +171,7 @@ public:
     bool helpEvent(QHelpEvent *event, QAbstractItemView *view, const QStyleOptionViewItem &, const QModelIndex &index) override {
         if (event->type() != QEvent::ToolTip || !index.isValid()) return false;
 
-        if (!m_panel->deviceRect(index).contains(event->pos())) {
+        if (!m_panel->itemRect(index).contains(event->pos())) {
             QToolTip::hideText();
             return true;
         }
@@ -176,13 +182,13 @@ public:
         if (!details.isEmpty()) {
             lines << details;
         }
-        const DevicesPanel::FreeSpace space = m_panel->freeSpace(index);
+        const PlacesPanel::FreeSpace space = m_panel->freeSpace(index);
         if (space.size > 0) {
-            lines << DevicesPanel::tr("%1 free of %2 (%3% used)")
+            lines << PlacesPanel::tr("%1 free of %2 (%3% used)")
                          .arg(KIO::convertSize(space.size - space.used), KIO::convertSize(space.size))
                          .arg(qRound(100.0 * qreal(space.used) / qreal(space.size)));
         }
-        QToolTip::showText(event->globalPos(), lines.join(QLatin1Char('\n')), view, m_panel->deviceRect(index));
+        QToolTip::showText(event->globalPos(), lines.join(QLatin1Char('\n')), view, m_panel->itemRect(index));
         return true;
     }
 
@@ -197,22 +203,22 @@ private:
                           option.fontMetrics.elidedText(index.data(kSectionRole).toString(), Qt::ElideRight, rect.width()));
     }
 
-    DevicesPanel *m_panel;
+    PlacesPanel *m_panel;
 };
 
 } // namespace
 
-DevicesPanel::DevicesPanel(const SettingsManager &settings, QWidget *parent)
+PlacesPanel::PlacesPanel(const SettingsManager &settings, QWidget *parent)
     : QListView(parent), m_settings(settings)
 {
     m_placesModel = new KFilePlacesModel(this);
-    m_devicesModel = new DevicesFilterModel(this);
-    m_devicesModel->setSourceModel(m_placesModel);
-    setModel(m_devicesModel);
-    setItemDelegate(new DeviceDelegate(this));
+    m_filterModel = new PlacesFilterModel(this);
+    m_filterModel->setSourceModel(m_placesModel);
+    setModel(m_filterModel);
+    setItemDelegate(new PlaceDelegate(this));
 
     // Only the Tab key moves the keyboard focus here, mouse clicks leave it in the file view.
-    // The selection shows the device of the current folder, the current index is the keyboard position.
+    // The selection shows the place of the current folder, the current index is the keyboard position.
     setFocusPolicy(Qt::TabFocus);
     setSelectionMode(QAbstractItemView::NoSelection);
     setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -232,57 +238,59 @@ DevicesPanel::DevicesPanel(const SettingsManager &settings, QWidget *parent)
         }
     });
 
-    const auto onDevicesChanged = [this]() {
+    const auto onPlacesChanged = [this]() {
         updateHighlight();
         updateFreeSpace();
     };
-    connect(m_devicesModel, &QAbstractItemModel::rowsInserted, this, onDevicesChanged);
-    connect(m_devicesModel, &QAbstractItemModel::dataChanged, this, onDevicesChanged);
+    connect(m_filterModel, &QAbstractItemModel::rowsInserted, this, onPlacesChanged);
+    connect(m_filterModel, &QAbstractItemModel::rowsRemoved, this, onPlacesChanged);
+    connect(m_filterModel, &QAbstractItemModel::dataChanged, this, onPlacesChanged);
 
-    // Devices may have been shown or hidden in Dolphin
-    connect(m_placesModel, &KFilePlacesModel::reloaded, m_devicesModel, &QSortFilterProxyModel::invalidate);
-    connect(m_placesModel, &KFilePlacesModel::groupHiddenChanged, m_devicesModel, &QSortFilterProxyModel::invalidate);
+    // Places may have been changed, shown or hidden in Dolphin
+    connect(m_placesModel, &KFilePlacesModel::reloaded, m_filterModel, &QSortFilterProxyModel::invalidate);
+    connect(m_placesModel, &KFilePlacesModel::groupHiddenChanged, m_filterModel, &QSortFilterProxyModel::invalidate);
 
-    connect(m_placesModel, &KFilePlacesModel::setupDone, this, &DevicesPanel::onSetupDone);
+    connect(m_placesModel, &KFilePlacesModel::setupDone, this, &PlacesPanel::onSetupDone);
     connect(m_placesModel, &KFilePlacesModel::errorMessage, this, [this](const QString &message) {
         QMessageBox::warning(window(), tr("Devices"), message);
     });
 }
 
-void DevicesPanel::setCurrentPath(const QString &path) {
-    m_currentPath = QFileInfo(path).canonicalFilePath();    // the folder may be reached through a symlink
+void PlacesPanel::setCurrentPath(const QString &path) {
+    m_currentPath = path;
+    m_currentCanonicalPath = QFileInfo(path).canonicalFilePath();   // the folder may be reached through a symlink
     updateHighlight();
 }
 
-DevicesPanel::FreeSpace DevicesPanel::freeSpace(const QModelIndex &index) const {
+PlacesPanel::FreeSpace PlacesPanel::freeSpace(const QModelIndex &index) const {
     if (!index.data(KFilePlacesModel::CapacityBarRecommendedRole).toBool()) return {};
-    return m_freeSpace.value(mountPoint(index));
+    return m_freeSpace.value(localPath(index));
 }
 
-int DevicesPanel::headerHeight(const QModelIndex &index) const {
+int PlacesPanel::headerHeight(const QModelIndex &index) const {
     const int row = index.row();
     if (row > 0 && index.siblingAtRow(row - 1).data(kSectionRole) == index.data(kSectionRole)) return 0;
     return fontMetrics().height() + kMargin + (row > 0 ? kSectionSpacing : 0);
 }
 
-QRect DevicesPanel::deviceRect(const QModelIndex &index) const {
+QRect PlacesPanel::itemRect(const QModelIndex &index) const {
     return visualRect(index).adjusted(0, headerHeight(index), 0, 0);
 }
 
 // Like indexAt(), but invalid on a heading
-QModelIndex DevicesPanel::deviceAt(const QPoint &pos) const {
+QModelIndex PlacesPanel::itemAt(const QPoint &pos) const {
     const QModelIndex index = indexAt(pos);
-    return index.isValid() && deviceRect(index).contains(pos) ? index : QModelIndex();
+    return index.isValid() && itemRect(index).contains(pos) ? index : QModelIndex();
 }
 
-void DevicesPanel::updateHighlight() {
-    // The device with the longest matching mount point
+void PlacesPanel::updateHighlight() {
+    // The place or device with the longest matching path
     QModelIndex best;
     qsizetype bestLength = 0;
-    for (int row = 0; row < m_devicesModel->rowCount(); ++row) {
-        const QModelIndex index = m_devicesModel->index(row, 0);
-        const QString root = mountPoint(index);
-        if (root.length() > bestLength && isSameOrInside(m_currentPath, root)) {
+    for (int row = 0; row < m_filterModel->rowCount(); ++row) {
+        const QModelIndex index = m_filterModel->index(row, 0);
+        const QString root = localPath(index);
+        if (root.length() > bestLength && (isSameOrInside(m_currentPath, root) || isSameOrInside(m_currentCanonicalPath, root))) {
             best = index;
             bestLength = root.length();
         }
@@ -295,14 +303,14 @@ void DevicesPanel::updateHighlight() {
     }
 }
 
-void DevicesPanel::updateFreeSpace() {
+void PlacesPanel::updateFreeSpace() {
     if (!isVisible()) return;
 
-    for (int row = 0; row < m_devicesModel->rowCount(); ++row) {
-        const QModelIndex index = m_devicesModel->index(row, 0);
+    for (int row = 0; row < m_filterModel->rowCount(); ++row) {
+        const QModelIndex index = m_filterModel->index(row, 0);
         if (!index.data(KFilePlacesModel::CapacityBarRecommendedRole).toBool()) continue;
 
-        const QString path = mountPoint(index);
+        const QString path = localPath(index);
         if (path.isEmpty()) continue;
 
         KIO::FileSystemFreeSpaceJob *job = KIO::fileSystemFreeSpace(QUrl::fromLocalFile(path));
@@ -314,17 +322,17 @@ void DevicesPanel::updateFreeSpace() {
     }
 }
 
-void DevicesPanel::open(const QModelIndex &index, OpenMode mode) {
+void PlacesPanel::open(const QModelIndex &index, OpenMode mode) {
     if (!index.isValid()) return;
 
     if (index.data(KFilePlacesModel::SetupNeededRole).toBool()) {
-        m_pendingIndex = m_devicesModel->mapToSource(index);
+        m_pendingIndex = m_filterModel->mapToSource(index);
         m_pendingMode = mode;
         m_placesModel->requestSetup(m_pendingIndex);
         return;
     }
 
-    const QString path = mountPoint(index);
+    const QString path = localPath(index);
     if (path.isEmpty()) return;
 
     // A device that is still being mounted must not open on top of this one
@@ -337,21 +345,21 @@ void DevicesPanel::open(const QModelIndex &index, OpenMode mode) {
     }
 }
 
-void DevicesPanel::onSetupDone(const QModelIndex &sourceIndex, bool success) {
+void PlacesPanel::onSetupDone(const QModelIndex &sourceIndex, bool success) {
     if (!m_pendingIndex.isValid() || m_pendingIndex != sourceIndex) return;
 
     m_pendingIndex = QPersistentModelIndex();
     if (success) {
-        open(m_devicesModel->mapFromSource(sourceIndex), m_pendingMode);
+        open(m_filterModel->mapFromSource(sourceIndex), m_pendingMode);
     }
 }
 
-void DevicesPanel::ejectOrUnmount(const QModelIndex &index, bool eject) {
+void PlacesPanel::ejectOrUnmount(const QModelIndex &index, bool eject) {
     if (!index.isValid()) return;
 
-    const QPersistentModelIndex sourceIndex = m_devicesModel->mapToSource(index);
-    const QString path = mountPoint(index);
-    if (isSameOrInside(m_currentPath, path)) {
+    const QPersistentModelIndex sourceIndex = m_filterModel->mapToSource(index);
+    const QString path = localPath(index);
+    if (isSameOrInside(m_currentCanonicalPath, path)) {
         emit leaveDeviceRequested();
     }
     if (!sourceIndex.isValid()) return;
@@ -363,11 +371,11 @@ void DevicesPanel::ejectOrUnmount(const QModelIndex &index, bool eject) {
     }
 }
 
-void DevicesPanel::showContextMenu(const QModelIndex &index, const QPoint &globalPos) {
+void PlacesPanel::showContextMenu(const QModelIndex &index, const QPoint &globalPos) {
     if (!index.isValid()) return;
 
     const QPersistentModelIndex persistentIndex = index;    // the device may disappear while the menu is open
-    const QModelIndex sourceIndex = m_devicesModel->mapToSource(index);
+    const QModelIndex sourceIndex = m_filterModel->mapToSource(index);
 
     QMenu menu(this);
     const QAction *openAction = menu.addAction(QIcon::fromTheme("document-open-folder"), tr("Open"));
@@ -419,8 +427,8 @@ void DevicesPanel::showContextMenu(const QModelIndex &index, const QPoint &globa
     }
 }
 
-void DevicesPanel::focusInEvent(QFocusEvent *event) {
-    // Start at the device of the current folder
+void PlacesPanel::focusInEvent(QFocusEvent *event) {
+    // Start at the place of the current folder
     if (event->reason() == Qt::TabFocusReason || event->reason() == Qt::BacktabFocusReason) {
         const QModelIndexList selected = selectionModel()->selectedIndexes();
         if (!selected.isEmpty()) {
@@ -430,14 +438,14 @@ void DevicesPanel::focusInEvent(QFocusEvent *event) {
     QListView::focusInEvent(event);     // takes the first device if there is no current one
 }
 
-void DevicesPanel::keyPressEvent(QKeyEvent *event) {
+void PlacesPanel::keyPressEvent(QKeyEvent *event) {
     const QModelIndex index = currentIndex();
     const Qt::KeyboardModifiers modifiers = event->modifiers() & ~Qt::KeypadModifier;
-    const int lastRow = m_devicesModel->rowCount() - 1;
+    const int lastRow = m_filterModel->rowCount() - 1;
 
     const auto moveTo = [this, lastRow](int row) {
         if (lastRow < 0) return;
-        const QModelIndex target = m_devicesModel->index(qBound(0, row, lastRow), 0);
+        const QModelIndex target = m_filterModel->index(qBound(0, row, lastRow), 0);
         selectionModel()->setCurrentIndex(target, QItemSelectionModel::NoUpdate);
         scrollTo(target);
     };
@@ -451,7 +459,7 @@ void DevicesPanel::keyPressEvent(QKeyEvent *event) {
         case Qt::Key_Return:
         case Qt::Key_Enter:  open(index, OpenMode::Here); return;
         case Qt::Key_Escape: emit closeRequested(); return;
-        case Qt::Key_Menu:   showContextMenu(index, viewport()->mapToGlobal(deviceRect(index).center())); return;
+        case Qt::Key_Menu:   showContextMenu(index, viewport()->mapToGlobal(itemRect(index).center())); return;
         default: break;
         }
     } else if (modifiers == Qt::ControlModifier && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
@@ -464,21 +472,21 @@ void DevicesPanel::keyPressEvent(QKeyEvent *event) {
 
 // The base class is left out in the mouse events, it would change the selection.
 
-void DevicesPanel::mousePressEvent(QMouseEvent *event) {
+void PlacesPanel::mousePressEvent(QMouseEvent *event) {
     const QPoint pos = event->position().toPoint();
-    const QModelIndex index = deviceAt(pos);
+    const QModelIndex index = itemAt(pos);
 
     m_pressedIndex = index;
-    m_pressedOnEject = index.isValid() && hasEjectButton(index) && actionRect(deviceRect(index)).contains(pos);
+    m_pressedOnEject = index.isValid() && hasEjectButton(index) && actionRect(itemRect(index)).contains(pos);
 
     if (event->button() == Qt::RightButton && !m_settings.menuOnMouseUp) {
         showContextMenu(index, event->globalPosition().toPoint());
     }
 }
 
-void DevicesPanel::mouseReleaseEvent(QMouseEvent *event) {
+void PlacesPanel::mouseReleaseEvent(QMouseEvent *event) {
     const QPoint pos = event->position().toPoint();
-    const QModelIndex index = deviceAt(pos);
+    const QModelIndex index = itemAt(pos);
     const bool samePlace = index.isValid() && m_pressedIndex == index;
     m_pressedIndex = QPersistentModelIndex();
 
@@ -487,8 +495,8 @@ void DevicesPanel::mouseReleaseEvent(QMouseEvent *event) {
 
     if (event->button() == Qt::LeftButton) {
         if (m_pressedOnEject) {
-            if (hasEjectButton(index) && actionRect(deviceRect(index)).contains(pos)) {
-                const bool isDisc = m_placesModel->deviceForIndex(m_devicesModel->mapToSource(index)).is<Solid::OpticalDisc>();
+            if (hasEjectButton(index) && actionRect(itemRect(index)).contains(pos)) {
+                const bool isDisc = m_placesModel->deviceForIndex(m_filterModel->mapToSource(index)).is<Solid::OpticalDisc>();
                 ejectOrUnmount(index, isDisc);
             }
         } else {
@@ -501,10 +509,10 @@ void DevicesPanel::mouseReleaseEvent(QMouseEvent *event) {
     }
 }
 
-void DevicesPanel::mouseMoveEvent(QMouseEvent *event) {
+void PlacesPanel::mouseMoveEvent(QMouseEvent *event) {
     // Do not show a device as hovered while the mouse is on the heading above it
     const QPoint pos = event->position().toPoint();
-    const bool headerHovered = indexAt(pos).isValid() && !deviceAt(pos).isValid();
+    const bool headerHovered = indexAt(pos).isValid() && !itemAt(pos).isValid();
     if (m_headerHovered != headerHovered) {
         m_headerHovered = headerHovered;
         viewport()->update();
@@ -513,22 +521,22 @@ void DevicesPanel::mouseMoveEvent(QMouseEvent *event) {
 }
 
 // The first click has already opened the device
-void DevicesPanel::mouseDoubleClickEvent(QMouseEvent *event) {
+void PlacesPanel::mouseDoubleClickEvent(QMouseEvent *event) {
     event->accept();
 }
 
-void DevicesPanel::showEvent(QShowEvent *event) {
+void PlacesPanel::showEvent(QShowEvent *event) {
     QListView::showEvent(event);
     updateFreeSpace();
     m_freeSpaceTimer->start();
 }
 
-void DevicesPanel::hideEvent(QHideEvent *event) {
+void PlacesPanel::hideEvent(QHideEvent *event) {
     m_freeSpaceTimer->stop();
     QListView::hideEvent(event);
 }
 
-void DevicesPanel::changeEvent(QEvent *event) {
+void PlacesPanel::changeEvent(QEvent *event) {
     QListView::changeEvent(event);
     if (event->type() == QEvent::ActivationChange && isActiveWindow()) {
         updateFreeSpace();

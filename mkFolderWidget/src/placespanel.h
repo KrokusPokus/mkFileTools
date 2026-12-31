@@ -1,5 +1,5 @@
-#ifndef DEVICESPANEL_H
-#define DEVICESPANEL_H
+#ifndef PLACESPANEL_H
+#define PLACESPANEL_H
 
 #include "settingsmanager.h"
 
@@ -11,17 +11,18 @@
 class KFilePlacesModel;
 class QSortFilterProxyModel;
 
-// List of the storage devices, like the "Devices" and "Removable Devices" sections of Dolphin's places panel.
-// Device list, mounting, unmounting and error messages come from KFilePlacesModel (KIO), only the view is our own.
-// Devices without a local path (phones, audio CDs) are left out: mkFolderWidget cannot browse them.
-class DevicesPanel : public QListView
+// List of places and storage devices, like the "Places", "Devices" and "Removable Devices" sections of Dolphin's places
+// panel. The list, mounting, unmounting and error messages come from KFilePlacesModel (KIO), only the view is our own.
+// The places are the same as in Dolphin, they can only be edited there.
+// Everything without a local path (trash, phones, audio CDs) is left out: mkFolderWidget cannot browse it.
+class PlacesPanel : public QListView
 {
     Q_OBJECT
 
 public:
-    explicit DevicesPanel(const SettingsManager &settings, QWidget *parent = nullptr);
+    explicit PlacesPanel(const SettingsManager &settings, QWidget *parent = nullptr);
 
-    // Highlights the device that contains path
+    // Highlights the place or device that contains path
     void setCurrentPath(const QString &path);
 
     struct FreeSpace {
@@ -31,9 +32,9 @@ public:
     FreeSpace freeSpace(const QModelIndex &index) const;
 
     // The heading of a section is not an item of its own, it is drawn above the first item of the section.
-    // headerHeight() is 0 for all other items, deviceRect() is the area of the item without the heading.
+    // headerHeight() is 0 for all other items, itemRect() is the area of the item without the heading.
     int headerHeight(const QModelIndex &index) const;
-    QRect deviceRect(const QModelIndex &index) const;
+    QRect itemRect(const QModelIndex &index) const;
     bool isHeaderHovered() const { return m_headerHovered; }
 
 signals:
@@ -57,7 +58,7 @@ protected:
 private:
     enum class OpenMode { None, Here, NewWindow };
 
-    QModelIndex deviceAt(const QPoint &pos) const;
+    QModelIndex itemAt(const QPoint &pos) const;
     void ejectOrUnmount(const QModelIndex &index, bool eject);
     void onSetupDone(const QModelIndex &sourceIndex, bool success);
     void open(const QModelIndex &index, OpenMode mode);
@@ -67,10 +68,11 @@ private:
 
     const SettingsManager &m_settings;
     KFilePlacesModel *m_placesModel = nullptr;
-    QSortFilterProxyModel *m_devicesModel = nullptr;
+    QSortFilterProxyModel *m_filterModel = nullptr;
     QTimer *m_freeSpaceTimer = nullptr;
     QHash<QString, FreeSpace> m_freeSpace;  // by mount point
     QString m_currentPath;
+    QString m_currentCanonicalPath;
 
     QPersistentModelIndex m_pressedIndex;
     bool m_pressedOnEject = false;
@@ -81,4 +83,4 @@ private:
     OpenMode m_pendingMode = OpenMode::None;
 };
 
-#endif // DEVICESPANEL_H
+#endif // PLACESPANEL_H
