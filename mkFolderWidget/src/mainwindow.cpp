@@ -34,6 +34,7 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QSize>
+#include <QStorageInfo>
 #include <QStringList>
 #include <QStringView>
 #include <QStyleHints>
@@ -617,6 +618,13 @@ void MainWindow::reloadDirectory() {
 bool MainWindow::browseFolder(QString directoryPath, const QString &focusPath, bool isHistoryNavigation) {
     m_BenchmarkTimer.start();
 
+    // Reload after the device of the current folder was unmounted or removed: leave it.
+    // Otherwise we would end up in the empty mount point or in its parent folder.
+    if (directoryPath == m_currentDirectory && !m_currentMountPoint.isEmpty()
+        && (!QFileInfo::exists(m_currentMountPoint) || QStorageInfo(m_currentMountPoint).rootPath() != m_currentMountPoint)) {
+        directoryPath = QDir::homePath();
+    }
+
     // Handle non-existing paths: go to the nearest existing parent folder.
     // Not with QDir::cdUp(), it fails if the parent folder does not exist either.
     while (!QDir(directoryPath).exists()) {
@@ -726,6 +734,7 @@ bool MainWindow::browseFolder(QString directoryPath, const QString &focusPath, b
     m_thumbnailView->setRootIndex(QModelIndex());
 
     m_currentDirectory = directoryPath;
+    m_currentMountPoint = QStorageInfo(m_currentDirectory).rootPath();
     if (m_devicesPanel) {
         m_devicesPanel->setCurrentPath(m_currentDirectory);
     }

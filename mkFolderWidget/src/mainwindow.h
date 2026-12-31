@@ -163,6 +163,7 @@ private:
     bool m_bShowHiddenFiles = false;
     bool m_bHeaderVisible = true;
     QString m_currentDirectory;
+    QString m_currentMountPoint;    // file system that contains m_currentDirectory
     QString m_activeFilterTerms;
     QElapsedTimer m_BenchmarkTimer;
     QFileIconProvider m_iconProvider;
