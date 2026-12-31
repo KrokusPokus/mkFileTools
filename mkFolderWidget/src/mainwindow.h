@@ -16,6 +16,7 @@
 #include <QLineEdit>
 #include <QMainWindow>
 #include <QSet>
+#include <QSplitter>
 #include <QStackedWidget>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -76,6 +77,7 @@ private:
     void action_SortAscending();
     void action_SortDescending();
     void action_toggleShowHidden();
+    void action_toggleSidePanel();
 
     bool browseFolder(QString directoryPath, const QString &focusPath = QString(), bool isHistoryNavigation = false);
     void duplicateInstance();
@@ -102,7 +104,9 @@ private:
     QItemSelectionModel *m_selectionModel = nullptr;
     FileSortProxyModel *m_proxyModel = nullptr;
 
-    QWidget *m_centralWidget = nullptr;
+    QSplitter *m_splitter = nullptr;
+    QWidget *m_sidePanel = nullptr;
+    QWidget *m_mainAreaWidget = nullptr;
     QVBoxLayout *m_mainLayout = nullptr;
     QWidget *m_topControlsContainerWidget = nullptr;
 

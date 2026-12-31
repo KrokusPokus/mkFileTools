@@ -59,10 +59,26 @@ MainWindow::MainWindow(const QString &targetDirectory, const QString &focusPath,
     setWindowIcon(QIcon::fromTheme(QStringLiteral("org.kde.dolphin"), QIcon(QStringLiteral(":/icons/org.kde.dolphin.svg"))));
     resize(728, 545);
 
-    m_centralWidget = new QWidget(this);
-    setCentralWidget(m_centralWidget);
+    m_splitter = new QSplitter(Qt::Horizontal, this);
+    m_splitter->setChildrenCollapsible(false);
+    setCentralWidget(m_splitter);
 
-    m_mainLayout = new QVBoxLayout(m_centralWidget);
+    // Left part: side panel, hidden by default, toggled with Ctrl+T
+    m_sidePanel = new QWidget();
+    m_sidePanel->setMinimumWidth(80);
+    m_sidePanel->hide();
+    m_splitter->addWidget(m_sidePanel);
+
+    // Right part: filter bar and file views
+    m_mainAreaWidget = new QWidget();
+    m_splitter->addWidget(m_mainAreaWidget);
+
+    // Only the main area grows and shrinks with the window
+    m_splitter->setStretchFactor(0, 0);
+    m_splitter->setStretchFactor(1, 1);
+    m_splitter->setSizes({ 200, width() - 200 });
+
+    m_mainLayout = new QVBoxLayout(m_mainAreaWidget);
 
     m_mainLayout->setContentsMargins(0, 0, 0, 0);
     m_mainLayout->setSpacing(0);
@@ -1783,6 +1799,10 @@ void MainWindow::action_toggleShowHidden() {
     m_proxyModel->setShowHiddenFiles(m_bShowHiddenFiles);
 }
 
+void MainWindow::action_toggleSidePanel() {
+    m_sidePanel->setVisible(m_sidePanel->isHidden());
+}
+
 void MainWindow::updateWidgetStyles() {
 
         static const QString lineEditStyleDark = QStringLiteral(
@@ -2088,6 +2108,10 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
             }
             else if (keyEvent->key() == Qt::Key_H) {
                 action_toggleShowHidden();
+                return true;
+            }
+            else if (keyEvent->key() == Qt::Key_T) {
+                action_toggleSidePanel();
                 return true;
             }
         }
