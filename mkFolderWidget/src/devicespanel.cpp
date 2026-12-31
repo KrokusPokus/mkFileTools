@@ -28,7 +28,11 @@ constexpr int kIconSize = 22;
 constexpr int kActionIconSize = 16;
 constexpr int kMargin = 4;
 constexpr int kBarHeight = 3;
+constexpr int kSectionSpacing = 8;
 constexpr int kFreeSpaceInterval = 60 * 1000;
+
+// Heading of the section an item belongs to
+constexpr int kSectionRole = Qt::UserRole;
 
 QString mountPoint(const QModelIndex &index) {
     return index.data(KFilePlacesModel::UrlRole).toUrl().toLocalFile();
@@ -59,6 +63,12 @@ class DevicesFilterModel : public QSortFilterProxyModel
 public:
     using QSortFilterProxyModel::QSortFilterProxyModel;
 
+    QVariant data(const QModelIndex &index, int role) const override {
+        // Only one section for now, removable devices are not separated from the others
+        if (role == kSectionRole) return DevicesPanel::tr("Devices");
+        return QSortFilterProxyModel::data(index, role);
+    }
+
 protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override {
         const auto *places = static_cast<const KFilePlacesModel *>(sourceModel());
@@ -77,12 +87,23 @@ class DeviceDelegate : public QAbstractItemDelegate
 public:
     explicit DeviceDelegate(DevicesPanel *panel) : QAbstractItemDelegate(panel), m_panel(panel) {}
 
-    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &) const override {
-        return QSize(0, qMax(kIconSize, option.fontMetrics.height() + kBarHeight) + 2 * kMargin);
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override {
+        return QSize(0, qMax(kIconSize, option.fontMetrics.height() + kBarHeight) + 2 * kMargin + m_panel->headerHeight(index));
     }
 
-    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override {
+    void paint(QPainter *painter, const QStyleOptionViewItem &itemOption, const QModelIndex &index) const override {
         painter->save();
+
+        // From here on, option is only about the device below the heading
+        QStyleOptionViewItem option = itemOption;
+        const int headerHeight = m_panel->headerHeight(index);
+        if (headerHeight > 0) {
+            option.rect.setTop(option.rect.top() + headerHeight);
+            drawHeader(painter, itemOption, option.rect.top(), index);
+        }
+        if (m_panel->isHeaderHovered()) {
+            option.state &= ~QStyle::State_MouseOver;
+        }
 
         option.widget->style()->drawPrimitive(QStyle::PE_PanelItemViewItem, &option, painter, option.widget);
 
@@ -144,6 +165,11 @@ public:
     bool helpEvent(QHelpEvent *event, QAbstractItemView *view, const QStyleOptionViewItem &, const QModelIndex &index) override {
         if (event->type() != QEvent::ToolTip || !index.isValid()) return false;
 
+        if (!m_panel->deviceRect(index).contains(event->pos())) {
+            QToolTip::hideText();
+            return true;
+        }
+
         // The name first, it may be elided
         QStringList lines { index.data().toString() };
         const QString details = index.data(Qt::ToolTipRole).toString();
@@ -156,11 +182,21 @@ public:
                          .arg(KIO::convertSize(space.size - space.used), KIO::convertSize(space.size))
                          .arg(qRound(100.0 * qreal(space.used) / qreal(space.size)));
         }
-        QToolTip::showText(event->globalPos(), lines.join(QLatin1Char('\n')), view, view->visualRect(index));
+        QToolTip::showText(event->globalPos(), lines.join(QLatin1Char('\n')), view, m_panel->deviceRect(index));
         return true;
     }
 
 private:
+    static void drawHeader(QPainter *painter, const QStyleOptionViewItem &option, int bottom, const QModelIndex &index) {
+        const int textHeight = option.fontMetrics.height();
+        const QRect rect(option.rect.left() + kMargin, bottom - kMargin / 2 - textHeight, option.rect.width() - 2 * kMargin, textHeight);
+
+        painter->setFont(option.font);
+        painter->setPen(option.palette.color(QPalette::PlaceholderText));
+        painter->drawText(rect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine,
+                          option.fontMetrics.elidedText(index.data(kSectionRole).toString(), Qt::ElideRight, rect.width()));
+    }
+
     DevicesPanel *m_panel;
 };
 
@@ -186,6 +222,7 @@ DevicesPanel::DevicesPanel(const SettingsManager &settings, QWidget *parent)
     setFrameShape(QFrame::NoFrame);
     viewport()->setBackgroundRole(QPalette::Window);
     viewport()->setAttribute(Qt::WA_Hover);
+    setMouseTracking(true);     // see mouseMoveEvent()
 
     m_freeSpaceTimer = new QTimer(this);
     m_freeSpaceTimer->setInterval(kFreeSpaceInterval);
@@ -220,6 +257,22 @@ void DevicesPanel::setCurrentPath(const QString &path) {
 DevicesPanel::FreeSpace DevicesPanel::freeSpace(const QModelIndex &index) const {
     if (!index.data(KFilePlacesModel::CapacityBarRecommendedRole).toBool()) return {};
     return m_freeSpace.value(mountPoint(index));
+}
+
+int DevicesPanel::headerHeight(const QModelIndex &index) const {
+    const int row = index.row();
+    if (row > 0 && index.siblingAtRow(row - 1).data(kSectionRole) == index.data(kSectionRole)) return 0;
+    return fontMetrics().height() + kMargin + (row > 0 ? kSectionSpacing : 0);
+}
+
+QRect DevicesPanel::deviceRect(const QModelIndex &index) const {
+    return visualRect(index).adjusted(0, headerHeight(index), 0, 0);
+}
+
+// Like indexAt(), but invalid on a heading
+QModelIndex DevicesPanel::deviceAt(const QPoint &pos) const {
+    const QModelIndex index = indexAt(pos);
+    return index.isValid() && deviceRect(index).contains(pos) ? index : QModelIndex();
 }
 
 void DevicesPanel::updateHighlight() {
@@ -398,7 +451,7 @@ void DevicesPanel::keyPressEvent(QKeyEvent *event) {
         case Qt::Key_Return:
         case Qt::Key_Enter:  open(index, OpenMode::Here); return;
         case Qt::Key_Escape: emit closeRequested(); return;
-        case Qt::Key_Menu:   showContextMenu(index, viewport()->mapToGlobal(visualRect(index).center())); return;
+        case Qt::Key_Menu:   showContextMenu(index, viewport()->mapToGlobal(deviceRect(index).center())); return;
         default: break;
         }
     } else if (modifiers == Qt::ControlModifier && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
@@ -413,10 +466,10 @@ void DevicesPanel::keyPressEvent(QKeyEvent *event) {
 
 void DevicesPanel::mousePressEvent(QMouseEvent *event) {
     const QPoint pos = event->position().toPoint();
-    const QModelIndex index = indexAt(pos);
+    const QModelIndex index = deviceAt(pos);
 
     m_pressedIndex = index;
-    m_pressedOnEject = index.isValid() && hasEjectButton(index) && actionRect(visualRect(index)).contains(pos);
+    m_pressedOnEject = index.isValid() && hasEjectButton(index) && actionRect(deviceRect(index)).contains(pos);
 
     if (event->button() == Qt::RightButton && !m_settings.menuOnMouseUp) {
         showContextMenu(index, event->globalPosition().toPoint());
@@ -425,7 +478,7 @@ void DevicesPanel::mousePressEvent(QMouseEvent *event) {
 
 void DevicesPanel::mouseReleaseEvent(QMouseEvent *event) {
     const QPoint pos = event->position().toPoint();
-    const QModelIndex index = indexAt(pos);
+    const QModelIndex index = deviceAt(pos);
     const bool samePlace = index.isValid() && m_pressedIndex == index;
     m_pressedIndex = QPersistentModelIndex();
 
@@ -434,7 +487,7 @@ void DevicesPanel::mouseReleaseEvent(QMouseEvent *event) {
 
     if (event->button() == Qt::LeftButton) {
         if (m_pressedOnEject) {
-            if (hasEjectButton(index) && actionRect(visualRect(index)).contains(pos)) {
+            if (hasEjectButton(index) && actionRect(deviceRect(index)).contains(pos)) {
                 const bool isDisc = m_placesModel->deviceForIndex(m_devicesModel->mapToSource(index)).is<Solid::OpticalDisc>();
                 ejectOrUnmount(index, isDisc);
             }
@@ -449,6 +502,13 @@ void DevicesPanel::mouseReleaseEvent(QMouseEvent *event) {
 }
 
 void DevicesPanel::mouseMoveEvent(QMouseEvent *event) {
+    // Do not show a device as hovered while the mouse is on the heading above it
+    const QPoint pos = event->position().toPoint();
+    const bool headerHovered = indexAt(pos).isValid() && !deviceAt(pos).isValid();
+    if (m_headerHovered != headerHovered) {
+        m_headerHovered = headerHovered;
+        viewport()->update();
+    }
     event->accept();
 }
 

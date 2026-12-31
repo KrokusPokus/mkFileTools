@@ -30,6 +30,12 @@ public:
     };
     FreeSpace freeSpace(const QModelIndex &index) const;
 
+    // The heading of a section is not an item of its own, it is drawn above the first item of the section.
+    // headerHeight() is 0 for all other items, deviceRect() is the area of the item without the heading.
+    int headerHeight(const QModelIndex &index) const;
+    QRect deviceRect(const QModelIndex &index) const;
+    bool isHeaderHovered() const { return m_headerHovered; }
+
 signals:
     void openRequested(const QString &path);
     void openInNewWindowRequested(const QString &path);
@@ -51,6 +57,7 @@ protected:
 private:
     enum class OpenMode { None, Here, NewWindow };
 
+    QModelIndex deviceAt(const QPoint &pos) const;
     void ejectOrUnmount(const QModelIndex &index, bool eject);
     void onSetupDone(const QModelIndex &sourceIndex, bool success);
     void open(const QModelIndex &index, OpenMode mode);
@@ -67,6 +74,7 @@ private:
 
     QPersistentModelIndex m_pressedIndex;
     bool m_pressedOnEject = false;
+    bool m_headerHovered = false;
 
     // Device to open as soon as it is mounted (index of m_placesModel)
     QPersistentModelIndex m_pendingIndex;
