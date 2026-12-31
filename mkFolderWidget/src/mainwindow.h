@@ -21,6 +21,8 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+class DevicesPanel;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -106,6 +108,7 @@ private:
 
     QSplitter *m_splitter = nullptr;
     QWidget *m_sidePanel = nullptr;
+    DevicesPanel *m_devicesPanel = nullptr;     // created when the side panel is shown for the first time
     QWidget *m_mainAreaWidget = nullptr;
     QVBoxLayout *m_mainLayout = nullptr;
     QWidget *m_topControlsContainerWidget = nullptr;

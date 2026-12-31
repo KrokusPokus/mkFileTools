@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "customitemdelegates.h"
 #include "customproxystyle.h"
+#include "devicespanel.h"
 #include "filepropertiesdialog.h"
 #include "linkoverlay.h"
 #include "numbershift.h"
@@ -726,6 +727,9 @@ bool MainWindow::browseFolder(QString directoryPath, const QString &focusPath, b
     m_thumbnailView->setRootIndex(QModelIndex());
 
     m_currentDirectory = directoryPath;
+    if (m_devicesPanel) {
+        m_devicesPanel->setCurrentPath(m_currentDirectory);
+    }
     m_ignoreNextWatcherSignal = false;
 
     // --- UPDATE FILE SYSTEM WATCHER ---
@@ -1800,6 +1804,26 @@ void MainWindow::action_toggleShowHidden() {
 }
 
 void MainWindow::action_toggleSidePanel() {
+    // Created on first use, to keep the startup fast
+    if (!m_devicesPanel) {
+        m_devicesPanel = new DevicesPanel(m_settings);
+        m_devicesPanel->setCurrentPath(m_currentDirectory);
+
+        auto *sidePanelLayout = new QVBoxLayout(m_sidePanel);
+        sidePanelLayout->setContentsMargins(0, 0, 0, 0);
+        sidePanelLayout->addWidget(m_devicesPanel);
+
+        connect(m_devicesPanel, &DevicesPanel::openRequested, this, [this](const QString &path) {
+            browseFolder(path);
+        });
+        connect(m_devicesPanel, &DevicesPanel::openInNewWindowRequested, this, [this](const QString &path) {
+            launchNewInstance(path);
+        });
+        connect(m_devicesPanel, &DevicesPanel::leaveDeviceRequested, this, [this]() {
+            browseFolder(QDir::homePath());
+        });
+    }
+
     m_sidePanel->setVisible(m_sidePanel->isHidden());
 }
 

@@ -4,6 +4,7 @@ project(mkFolderWidget LANGUAGES CXX)
 qt_add_executable(mkFolderWidget
     src/main.cpp
     src/mainwindow.h src/mainwindow.cpp
+    src/devicespanel.h src/devicespanel.cpp
     src/numbershift.h src/numbershift.cpp
 	
     res/resources.qrc
