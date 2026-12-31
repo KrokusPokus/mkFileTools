@@ -145,7 +145,10 @@ public:
 
             QColor backColor = option.palette.color(group, selected ? QPalette::HighlightedText : QPalette::WindowText);
             backColor.setAlphaF(0.2f);
-            QColor usedColor = option.palette.color(group, selected ? QPalette::HighlightedText : QPalette::Highlight);
+            // State_Active also requires the keyboard focus, but here only the window counts (like in Dolphin)
+            const QPalette::ColorGroup windowGroup = m_panel->isActiveWindow() ? QPalette::Active : QPalette::Inactive;
+            QColor usedColor = selected ? option.palette.color(group, QPalette::HighlightedText)
+                                        : option.palette.color(windowGroup, QPalette::Highlight);
             if (ratio > 0.95) {
                 usedColor = QColor(0xda, 0x44, 0x53);   // almost full
             }
@@ -270,7 +273,7 @@ PlacesPanel::FreeSpace PlacesPanel::freeSpace(const QModelIndex &index) const {
 int PlacesPanel::headerHeight(const QModelIndex &index) const {
     const int row = index.row();
     if (row > 0 && index.siblingAtRow(row - 1).data(kSectionRole) == index.data(kSectionRole)) return 0;
-    return fontMetrics().height() + kMargin + (row > 0 ? kSectionSpacing : 0);
+    return kSectionSpacing + fontMetrics().height() + kMargin;
 }
 
 QRect PlacesPanel::itemRect(const QModelIndex &index) const {
