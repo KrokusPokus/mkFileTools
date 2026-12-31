@@ -3,7 +3,9 @@
 #include <QAbstractItemDelegate>
 #include <QAction>
 #include <QFileInfo>
+#include <QFocusEvent>
 #include <QHelpEvent>
+#include <QKeyEvent>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMouseEvent>
@@ -130,6 +132,12 @@ public:
         painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine,
                           option.fontMetrics.elidedText(index.data().toString(), Qt::ElideRight, textRect.width()));
 
+        // Keyboard position, slightly inside so that it is visible on the highlighted device too
+        if (option.state & QStyle::State_HasFocus) {
+            painter->setBrush(Qt::NoBrush);
+            painter->drawRect(rect.adjusted(2, 2, -3, -3));
+        }
+
         painter->restore();
     }
 
@@ -167,8 +175,9 @@ DevicesPanel::DevicesPanel(const SettingsManager &settings, QWidget *parent)
     setModel(m_devicesModel);
     setItemDelegate(new DeviceDelegate(this));
 
-    // The keyboard focus stays in the file view. The selection only shows the device of the current folder.
-    setFocusPolicy(Qt::NoFocus);
+    // Only the Tab key moves the keyboard focus here, mouse clicks leave it in the file view.
+    // The selection shows the device of the current folder, the current index is the keyboard position.
+    setFocusPolicy(Qt::TabFocus);
     setSelectionMode(QAbstractItemView::NoSelection);
     setEditTriggers(QAbstractItemView::NoEditTriggers);
     setContextMenuPolicy(Qt::PreventContextMenu);   // see mousePressEvent()
@@ -355,6 +364,49 @@ void DevicesPanel::showContextMenu(const QModelIndex &index, const QPoint &globa
     } else if (chosen == ejectAction) {
         ejectOrUnmount(persistentIndex, true);
     }
+}
+
+void DevicesPanel::focusInEvent(QFocusEvent *event) {
+    // Start at the device of the current folder
+    if (event->reason() == Qt::TabFocusReason || event->reason() == Qt::BacktabFocusReason) {
+        const QModelIndexList selected = selectionModel()->selectedIndexes();
+        if (!selected.isEmpty()) {
+            selectionModel()->setCurrentIndex(selected.first(), QItemSelectionModel::NoUpdate);
+        }
+    }
+    QListView::focusInEvent(event);     // takes the first device if there is no current one
+}
+
+void DevicesPanel::keyPressEvent(QKeyEvent *event) {
+    const QModelIndex index = currentIndex();
+    const Qt::KeyboardModifiers modifiers = event->modifiers() & ~Qt::KeypadModifier;
+    const int lastRow = m_devicesModel->rowCount() - 1;
+
+    const auto moveTo = [this, lastRow](int row) {
+        if (lastRow < 0) return;
+        const QModelIndex target = m_devicesModel->index(qBound(0, row, lastRow), 0);
+        selectionModel()->setCurrentIndex(target, QItemSelectionModel::NoUpdate);
+        scrollTo(target);
+    };
+
+    if (modifiers == Qt::NoModifier) {
+        switch (event->key()) {
+        case Qt::Key_Up:     moveTo(index.row() - 1); return;
+        case Qt::Key_Down:   moveTo(index.row() + 1); return;
+        case Qt::Key_Home:   moveTo(0); return;
+        case Qt::Key_End:    moveTo(lastRow); return;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:  open(index, OpenMode::Here); return;
+        case Qt::Key_Escape: emit closeRequested(); return;
+        case Qt::Key_Menu:   showContextMenu(index, viewport()->mapToGlobal(visualRect(index).center())); return;
+        default: break;
+        }
+    } else if (modifiers == Qt::ControlModifier && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
+        open(index, OpenMode::NewWindow);
+        return;
+    }
+
+    event->ignore();
 }
 
 // The base class is left out in the mouse events, it would change the selection.

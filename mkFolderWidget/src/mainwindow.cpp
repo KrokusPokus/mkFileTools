@@ -127,6 +127,7 @@ MainWindow::MainWindow(const QString &targetDirectory, const QString &focusPath,
 
     m_tableView->setEditTriggers(QAbstractItemView::EditKeyPressed | QAbstractItemView::SelectedClicked);
     m_tableView->setContextMenuPolicy(Qt::NoContextMenu);
+    m_tableView->setTabKeyNavigation(false);    // Tab switches between side panel, filter bar and files
     m_tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_tableView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_tableView->setAlternatingRowColors(m_settings.alternatingRowColors);
@@ -1822,8 +1823,11 @@ void MainWindow::action_toggleSidePanel() {
         sidePanelLayout->addWidget(m_devicesPanel);
 
         connect(m_devicesPanel, &DevicesPanel::openRequested, this, [this](const QString &path) {
-            browseFolder(path);
+            if (browseFolder(path) && m_devicesPanel->hasFocus()) {
+                m_viewStack->currentWidget()->setFocus();
+            }
         });
+        connect(m_devicesPanel, &DevicesPanel::closeRequested, this, &MainWindow::action_toggleSidePanel);
         connect(m_devicesPanel, &DevicesPanel::openInNewWindowRequested, this, [this](const QString &path) {
             launchNewInstance(path);
         });
@@ -1833,6 +1837,9 @@ void MainWindow::action_toggleSidePanel() {
     }
 
     if (!m_sidePanel->isHidden()) {
+        if (m_devicesPanel->hasFocus()) {
+            m_viewStack->currentWidget()->setFocus();
+        }
         m_sidePanel->hide();
         return;
     }

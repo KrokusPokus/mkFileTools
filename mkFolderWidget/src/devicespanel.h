@@ -35,10 +35,13 @@ signals:
     void openInNewWindowRequested(const QString &path);
     // Emitted right before unmounting the device that contains the current path
     void leaveDeviceRequested();
+    void closeRequested();
 
 protected:
     void changeEvent(QEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
     void hideEvent(QHideEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
