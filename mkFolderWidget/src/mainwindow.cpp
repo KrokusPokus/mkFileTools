@@ -77,7 +77,6 @@ MainWindow::MainWindow(const QString &targetDirectory, const QString &focusPath,
     // Only the main area grows and shrinks with the window
     m_splitter->setStretchFactor(0, 0);
     m_splitter->setStretchFactor(1, 1);
-    m_splitter->setSizes({ 200, width() - 200 });
 
     m_mainLayout = new QVBoxLayout(m_mainAreaWidget);
 
@@ -1824,7 +1823,15 @@ void MainWindow::action_toggleSidePanel() {
         });
     }
 
-    m_sidePanel->setVisible(m_sidePanel->isHidden());
+    if (!m_sidePanel->isHidden()) {
+        m_sidePanel->hide();
+        return;
+    }
+
+    // A third of the window, so that enough space is left for the files in narrow windows
+    const int panelWidth = qBound(m_sidePanel->minimumWidth(), m_splitter->width() / 3, 200);
+    m_splitter->setSizes({ panelWidth, m_splitter->width() - m_splitter->handleWidth() - panelWidth });
+    m_sidePanel->show();
 }
 
 void MainWindow::updateWidgetStyles() {
